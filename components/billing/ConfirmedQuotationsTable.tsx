@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { Quotation } from "@/hooks/useQuotations";
+import { useInvoices } from "@/hooks/useInvoices";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, FileText, ReceiptText } from "lucide-react";
+import { Loader2, FileText, ReceiptText, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AdvanceReceiptDialog } from "./AdvanceReceiptDialog";
 import { GstInvoiceDialog } from "./GstInvoiceDialog";
-
+import { TotalBillPaidDialog } from "./TotalBillPaidDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { getQuotationPaidAmount, roundCurrency } from "@/lib/billingPdf";
 
 interface ConfirmedQuotationsTableProps {
   quotations: Quotation[];
@@ -18,9 +20,15 @@ interface ConfirmedQuotationsTableProps {
   onUpdateQuotation: (id: string, data: Partial<Quotation>) => Promise<void>;
 }
 
-export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotation }: ConfirmedQuotationsTableProps) {
+export function ConfirmedQuotationsTable({
+  quotations,
+  loading,
+  onUpdateQuotation,
+}: ConfirmedQuotationsTableProps) {
   const [advanceReceiptQuote, setAdvanceReceiptQuote] = useState<Quotation | null>(null);
+  const [totalBillPaidQuote, setTotalBillPaidQuote] = useState<Quotation | null>(null);
   const [gstInvoiceQuote, setGstInvoiceQuote] = useState<Quotation | null>(null);
+  const { invoices } = useInvoices();
 
   const handleStatusChange = async (id: string, newStatus: string | null) => {
     if (!newStatus) return;
@@ -51,7 +59,9 @@ export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotatio
   return (
     <>
       <div className="p-4 border-b border-border">
-        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Confirmed Quotations</h2>
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          Confirmed Quotations
+        </h2>
       </div>
       <Table>
         <TableHeader>
@@ -68,23 +78,28 @@ export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotatio
         <TableBody>
           {quotations.map((quote) => {
             const date = quote.createdAt?.toDate ? quote.createdAt.toDate() : new Date(quote.createdAt);
-            const currentStatus = quote.paymentStatus || 'Payment Pending';
-            
-            // Derive color based on status
+            const currentStatus = quote.paymentStatus || "Payment Pending";
+
+            const paidAmount = getQuotationPaidAmount(quote.id, invoices);
+            const remainingAmount = Math.max(0, roundCurrency(quote.price - paidAmount));
+
             let badgeClass = "bg-muted text-muted-foreground border-transparent";
             let dotClass = "bg-muted-foreground";
-            
-            if (currentStatus === 'Payment Pending') {
+
+            if (currentStatus === "Payment Pending") {
               badgeClass = "bg-red-100 text-red-800 border-red-200";
               dotClass = "bg-red-500";
-            } else if (currentStatus === 'Advance Payment Confirmed' || currentStatus === 'Payment Confirmed') {
+            } else if (currentStatus === "Advance Payment Confirmed") {
               badgeClass = "bg-amber-100 text-amber-800 border-amber-200";
               dotClass = "bg-amber-500";
-            } else if (currentStatus === 'Cancelled' || currentStatus === 'Refunded') {
+            } else if (currentStatus === "Payment Confirmed") {
+              badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+              dotClass = "bg-emerald-500";
+            } else if (currentStatus === "Cancelled" || currentStatus === "Refunded") {
               badgeClass = "bg-slate-100 text-slate-800 border-slate-200";
               dotClass = "bg-slate-500";
             }
-            
+
             return (
               <TableRow key={quote.id}>
                 <TableCell className="font-medium">{quote.serialNumber}</TableCell>
@@ -95,7 +110,9 @@ export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotatio
                 <TableCell className="text-muted-foreground">{format(date, "d MMM yyyy")}</TableCell>
                 <TableCell>
                   <Select value={currentStatus} onValueChange={(val) => handleStatusChange(quote.id, val)}>
-                    <SelectTrigger className={`h-7 px-2.5 rounded-full text-xs font-medium border w-auto inline-flex gap-2 [&>svg]:hidden ${badgeClass}`}>
+                    <SelectTrigger
+                      className={`h-7 px-2.5 rounded-full text-xs font-medium border w-auto inline-flex gap-2 [&>svg]:hidden ${badgeClass}`}
+                    >
                       <div className="flex items-center gap-1.5">
                         <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`}></span>
                         <SelectValue />
@@ -110,26 +127,51 @@ export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotatio
                     </SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell className="text-right font-medium">₹{quote.price.toLocaleString("en-IN")}</TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="gap-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200"
-                    onClick={() => setAdvanceReceiptQuote(quote)}
-                  >
-                    <ReceiptText className="w-3.5 h-3.5" />
-                    Advance Receipt
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="gap-2 bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200"
-                    onClick={() => setGstInvoiceQuote(quote)}
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    GST Invoice
-                  </Button>
+                <TableCell className="text-right font-medium">
+                  <div>₹{quote.price.toLocaleString("en-IN")}</div>
+                  {paidAmount > 0 && (
+                    <div className="text-[11px] font-normal mt-0.5">
+                      {remainingAmount === 0 ? (
+                        <span className="text-emerald-700 font-semibold">Paid in Full</span>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          Paid ₹{paidAmount.toLocaleString("en-IN")} • Due ₹
+                          {remainingAmount.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="inline-flex flex-wrap justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border-emerald-200"
+                      onClick={() => setAdvanceReceiptQuote(quote)}
+                    >
+                      <ReceiptText className="w-3.5 h-3.5" />
+                      Advance Receipt
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200"
+                      onClick={() => setTotalBillPaidQuote(quote)}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Total Bill Paid
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 bg-amber-50 text-amber-700 hover:bg-amber-100 border-amber-200"
+                      onClick={() => setGstInvoiceQuote(quote)}
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      GST Invoice
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             );
@@ -137,16 +179,22 @@ export function ConfirmedQuotationsTable({ quotations, loading, onUpdateQuotatio
         </TableBody>
       </Table>
 
-      <AdvanceReceiptDialog 
-        quotation={advanceReceiptQuote} 
-        open={!!advanceReceiptQuote} 
-        onOpenChange={(open) => !open && setAdvanceReceiptQuote(null)} 
+      <AdvanceReceiptDialog
+        quotation={advanceReceiptQuote}
+        open={!!advanceReceiptQuote}
+        onOpenChange={(open) => !open && setAdvanceReceiptQuote(null)}
       />
-      
+
+      <TotalBillPaidDialog
+        quotation={totalBillPaidQuote}
+        open={!!totalBillPaidQuote}
+        onOpenChange={(open) => !open && setTotalBillPaidQuote(null)}
+      />
+
       <GstInvoiceDialog
-        quotation={gstInvoiceQuote} 
-        open={!!gstInvoiceQuote} 
-        onOpenChange={(open) => !open && setGstInvoiceQuote(null)} 
+        quotation={gstInvoiceQuote}
+        open={!!gstInvoiceQuote}
+        onOpenChange={(open) => !open && setGstInvoiceQuote(null)}
       />
     </>
   );

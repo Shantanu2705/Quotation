@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/firebase/firestore';
 
-export type InvoiceType = 'Advance Receipt' | 'GST Invoice';
+export type InvoiceType = 'Advance Receipt' | 'Full Payment Receipt' | 'GST Invoice';
 export type InvoiceStatus = 'Paid' | 'Pending';
 
 export interface Invoice {
@@ -16,6 +16,12 @@ export interface Invoice {
   percentage: number; // 0-100
   status: InvoiceStatus;
   customerName?: string;
+  gstNumber?: string;
+  totalBillAmount?: number;
+  previousPaidAmount?: number;
+  currentPaymentAmount?: number;
+  amountReceived?: number;
+  remainingAmount?: number;
   createdAt: any;
 }
 
