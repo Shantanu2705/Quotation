@@ -31,6 +31,7 @@ export function GstInvoiceDialog({ quotation, open, onOpenChange }: GstInvoiceDi
   const [amount, setAmount] = useState<string>("");
   const [amountPaidNow, setAmountPaidNow] = useState<string>("0");
   const [gstNumber, setGstNumber] = useState<string>("");
+  const [lockedPreviousPaid, setLockedPreviousPaid] = useState<number | null>(null);
   const { addInvoice, invoices } = useInvoices();
   const { enquiries } = useEnquiries();
   const { updateQuotation } = useQuotations();
@@ -38,19 +39,22 @@ export function GstInvoiceDialog({ quotation, open, onOpenChange }: GstInvoiceDi
 
   useEffect(() => {
     if (open && quotation) {
+      setLockedPreviousPaid(null);
       const prior = getQuotationPaidAmount(quotation.id, invoices);
       const due = Math.max(0, roundCurrency(quotation.price - prior));
       setInvoiceNumber(`GST-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
       setAmount(quotation.price.toString());
       setAmountPaidNow(quotation.paymentStatus === "Payment Confirmed" ? due.toString() : "0");
       setGstNumber("");
+    } else if (!open) {
+      setLockedPreviousPaid(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, quotation?.id]);
 
   if (!quotation) return null;
 
-  const previousPaid = getQuotationPaidAmount(quotation.id, invoices);
+  const previousPaid = lockedPreviousPaid ?? getQuotationPaidAmount(quotation.id, invoices);
   const numAmount = roundCurrency(Number(amount) || 0);
   const numPaidNow = Math.max(0, roundCurrency(Number(amountPaidNow) || 0));
   const totalReceived = roundCurrency(previousPaid + numPaidNow);
@@ -74,6 +78,8 @@ export function GstInvoiceDialog({ quotation, open, onOpenChange }: GstInvoiceDi
       return;
     }
 
+    // Freeze previousPaid before addInvoice triggers live snapshot updates so PDF never double-counts
+    setLockedPreviousPaid(previousPaid);
     setIsSubmitting(true);
     try {
       await addInvoice({
@@ -110,6 +116,7 @@ export function GstInvoiceDialog({ quotation, open, onOpenChange }: GstInvoiceDi
       onOpenChange(false);
     } catch (error) {
       console.error(error);
+      setLockedPreviousPaid(null);
       toast.error("Failed to generate GST Invoice");
     } finally {
       setIsSubmitting(false);

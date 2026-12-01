@@ -31,22 +31,27 @@ export function TotalBillPaidDialog({ quotation, open, onOpenChange }: TotalBill
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
   const [gstNumber, setGstNumber] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lockedPreviousPaid, setLockedPreviousPaid] = useState<number | null>(null);
 
   const { addInvoice, invoices } = useInvoices();
   const { enquiries } = useEnquiries();
   const { updateQuotation } = useQuotations();
   const printRef = useRef<HTMLDivElement>(null);
 
-  const previousPaid = quotation ? getQuotationPaidAmount(quotation.id, invoices) : 0;
+  const livePreviousPaid = quotation ? getQuotationPaidAmount(quotation.id, invoices) : 0;
+  const previousPaid = lockedPreviousPaid ?? livePreviousPaid;
 
   useEffect(() => {
     if (open && quotation) {
+      setLockedPreviousPaid(null);
       const prior = getQuotationPaidAmount(quotation.id, invoices);
       const due = Math.max(0, roundCurrency(quotation.price - prior));
       setTotalPrice(quotation.price.toString());
       setAmountPaidNow(due.toString());
       setInvoiceNumber(`PAY-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
       setGstNumber("");
+    } else if (!open) {
+      setLockedPreviousPaid(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, quotation?.id]);
@@ -88,6 +93,8 @@ export function TotalBillPaidDialog({ quotation, open, onOpenChange }: TotalBill
 
     if (!printRef.current) return;
 
+    // Freeze previousPaid before addInvoice triggers live snapshot updates so PDF never double-counts
+    setLockedPreviousPaid(previousPaid);
     setIsSubmitting(true);
     try {
       await addInvoice({
@@ -121,6 +128,7 @@ export function TotalBillPaidDialog({ quotation, open, onOpenChange }: TotalBill
       onOpenChange(false);
     } catch (error) {
       console.error(error);
+      setLockedPreviousPaid(null);
       toast.error("Failed to generate Total Bill Paid receipt");
     } finally {
       setIsSubmitting(false);

@@ -31,6 +31,7 @@ export function AdvanceReceiptDialog({ quotation, open, onOpenChange }: AdvanceR
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
   const [gstNumber, setGstNumber] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lockedPreviousPaid, setLockedPreviousPaid] = useState<number | null>(null);
   const { addInvoice, invoices } = useInvoices();
   const { enquiries } = useEnquiries();
   const { updateQuotation } = useQuotations();
@@ -38,6 +39,7 @@ export function AdvanceReceiptDialog({ quotation, open, onOpenChange }: AdvanceR
 
   useEffect(() => {
     if (open && quotation) {
+      setLockedPreviousPaid(null);
       const prior = getQuotationPaidAmount(quotation.id, invoices);
       const remaining = Math.max(0, roundCurrency(quotation.price - prior));
       const suggestedAdvance =
@@ -46,13 +48,15 @@ export function AdvanceReceiptDialog({ quotation, open, onOpenChange }: AdvanceR
       setTotalPrice(quotation.price.toString());
       setInvoiceNumber(`AR-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
       setGstNumber("");
+    } else if (!open) {
+      setLockedPreviousPaid(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, quotation?.id]);
 
   if (!quotation) return null;
 
-  const previousPaid = getQuotationPaidAmount(quotation.id, invoices);
+  const previousPaid = lockedPreviousPaid ?? getQuotationPaidAmount(quotation.id, invoices);
   const numAmount = Math.max(0, roundCurrency(Number(amount) || 0));
   const numTotalPrice = roundCurrency(Number(totalPrice) || quotation.price || 0);
   const totalReceived = roundCurrency(previousPaid + numAmount);
@@ -76,6 +80,8 @@ export function AdvanceReceiptDialog({ quotation, open, onOpenChange }: AdvanceR
 
     if (!printRef.current) return;
 
+    // Freeze previousPaid before addInvoice triggers live snapshot updates so PDF never double-counts
+    setLockedPreviousPaid(previousPaid);
     setIsSubmitting(true);
     try {
       await addInvoice({
@@ -105,6 +111,7 @@ export function AdvanceReceiptDialog({ quotation, open, onOpenChange }: AdvanceR
       onOpenChange(false);
     } catch (error) {
       console.error(error);
+      setLockedPreviousPaid(null);
       toast.error("Failed to generate Advance Receipt");
     } finally {
       setIsSubmitting(false);

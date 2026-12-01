@@ -24,26 +24,26 @@ export function getQuotationPaidAmount(
   invoices: Invoice[],
   excludeInvoiceId?: string
 ): number {
-  const total = invoices
-    .filter((inv) => inv.quotationId === quotationId && inv.id !== excludeInvoiceId)
-    .reduce((sum, inv) => {
-      if (inv.type === "Advance Receipt" || inv.type === "Full Payment Receipt") {
-        return sum + (Number(inv.amount) || 0);
-      }
-      if (inv.type === "GST Invoice") {
-        if (typeof inv.currentPaymentAmount === "number") {
-          return sum + inv.currentPaymentAmount;
-        }
-        if (inv.status === "Paid") {
-          const prior = Number(inv.previousPaidAmount) || 0;
-          const received = typeof inv.amountReceived === "number" ? inv.amountReceived : Number(inv.amount) || 0;
-          return sum + Math.max(0, received - prior);
-        }
-      }
-      return sum;
-    }, 0);
+  const matching = invoices.filter(
+    (inv) => inv.quotationId === quotationId && inv.id !== excludeInvoiceId
+  );
 
-  return roundCurrency(total);
+  let receiptAndExplicitTotal = 0;
+  let legacyPaidGstTotal = 0;
+
+  for (const inv of matching) {
+    if (inv.type === "Advance Receipt" || inv.type === "Full Payment Receipt") {
+      receiptAndExplicitTotal += Number(inv.amount) || 0;
+    } else if (inv.type === "GST Invoice") {
+      if (typeof inv.currentPaymentAmount === "number") {
+        receiptAndExplicitTotal += inv.currentPaymentAmount;
+      } else if (inv.status === "Paid") {
+        legacyPaidGstTotal = Math.max(legacyPaidGstTotal, Number(inv.amount) || 0);
+      }
+    }
+  }
+
+  return roundCurrency(Math.max(receiptAndExplicitTotal, legacyPaidGstTotal));
 }
 
 /**
