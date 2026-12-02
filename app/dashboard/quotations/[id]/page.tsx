@@ -24,7 +24,7 @@ import jsPDF from "jspdf";
 import { Card, CardContent } from "@/components/ui/card";
 import { quotationTemplates } from "@/lib/quotationTemplates";
 import { useTemplates } from "@/hooks/useTemplates";
-import { formatRichHtmlForPdf, getCachedLuxuryFramePng, LUXURY_PALETTE } from "@/lib/luxuryPdfArtwork";
+import { getCachedLuxuryFramePng, LUXURY_PALETTE, splitSectionHtmlForPdf } from "@/lib/luxuryPdfArtwork";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -138,7 +138,7 @@ export default function QuotationDetailsPage() {
       const html2pdf = (await import('html2pdf.js')).default;
       
       const opt: any = {
-        margin: [12, 0, 12, 0],
+        margin: [14, 0, 14, 0],
         filename: `${quotation.serialNumber}_Quotation.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 794 },
@@ -574,74 +574,74 @@ export default function QuotationDetailsPage() {
 
             {/* Boilerplate or Requirements */}
             <>
-              <div className="mb-4 pdf-rich-body">
-                <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                  <ListChecks size={16} /> REQUIREMENTS & SCOPE
-                </h4>
-                <div 
-                  className="text-xs" 
-                  style={{ color: LUXURY_PALETTE.navy }} 
-                  dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.requirements || "No specific requirements provided.") }}
-                />
-              </div>
-
-              {formData.servicePackage && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <PackageCheck size={16} /> SERVICE PACKAGE INCLUDES
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.servicePackage) }} />
-                </div>
-              )}
-              {formData.projectDeliverables && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <Target size={16} /> PROJECT DELIVERABLES
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.projectDeliverables) }} />
-                </div>
-              )}
-              {formData.importantNote && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <AlertCircle size={16} /> IMPORTANT NOTE
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.importantNote) }} />
-                </div>
-              )}
-              {formData.scheduleTimeFrame && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <Clock size={16} /> SCHEDULE TIME FRAME & PROJECT DURATION
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.scheduleTimeFrame) }} />
-                </div>
-              )}
-              
-              {formData.projectPaymentTerms && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <Banknote size={16} /> PROJECT PAYMENT TERMS
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.projectPaymentTerms) }} />
-                </div>
-              )}
-              {formData.sampleOrCaseStudies && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <LineChart size={16} /> SAMPLE OR CASE STUDIES
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.sampleOrCaseStudies) }} />
-                </div>
-              )}
-              {formData.termsAndConditions && (
-                <div className="mb-4 pdf-rich-body">
-                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
-                    <ShieldAlert size={16} /> TERMS & CONDITIONS
-                  </h4>
-                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.termsAndConditions) }} />
-                </div>
-              )}
+              {[
+                {
+                  icon: <ListChecks size={16} />,
+                  title: "REQUIREMENTS & SCOPE",
+                  content: formData.requirements || "No specific requirements provided.",
+                },
+                {
+                  icon: <PackageCheck size={16} />,
+                  title: "SERVICE PACKAGE INCLUDES",
+                  content: formData.servicePackage,
+                },
+                {
+                  icon: <Target size={16} />,
+                  title: "PROJECT DELIVERABLES",
+                  content: formData.projectDeliverables,
+                },
+                {
+                  icon: <AlertCircle size={16} />,
+                  title: "IMPORTANT NOTE",
+                  content: formData.importantNote,
+                },
+                {
+                  icon: <Clock size={16} />,
+                  title: "SCHEDULE TIME FRAME & PROJECT DURATION",
+                  content: formData.scheduleTimeFrame,
+                },
+                {
+                  icon: <Banknote size={16} />,
+                  title: "PROJECT PAYMENT TERMS",
+                  content: formData.projectPaymentTerms,
+                },
+                {
+                  icon: <LineChart size={16} />,
+                  title: "SAMPLE OR CASE STUDIES",
+                  content: formData.sampleOrCaseStudies,
+                },
+                {
+                  icon: <ShieldAlert size={16} />,
+                  title: "TERMS & CONDITIONS",
+                  content: formData.termsAndConditions,
+                },
+              ].map((sec) => {
+                if (!sec.content) return null;
+                const { firstBlockHtml, restHtml } = splitSectionHtmlForPdf(sec.content);
+                return (
+                  <div key={sec.title} className="mb-4 pdf-rich-body">
+                    <div style={{ pageBreakInside: "avoid", breakInside: "avoid" }}>
+                      <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
+                        {sec.icon} {sec.title}
+                      </h4>
+                      {firstBlockHtml && (
+                        <div
+                          className="text-xs"
+                          style={{ color: LUXURY_PALETTE.navy }}
+                          dangerouslySetInnerHTML={{ __html: firstBlockHtml }}
+                        />
+                      )}
+                    </div>
+                    {restHtml && (
+                      <div
+                        className="text-xs"
+                        style={{ color: LUXURY_PALETTE.navy }}
+                        dangerouslySetInnerHTML={{ __html: restHtml }}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </>
             
             {/* Footer Container (keeps Amount, Bank Details, Thank You, and Stamp together) */}

@@ -300,3 +300,102 @@ export function formatRichHtmlForPdf(raw: string): string {
   walk(container);
   return container.innerHTML;
 }
+
+/**
+ * Splits a section's HTML into { firstBlockHtml, restHtml } so the section heading
+ * and its first line/item can be wrapped together with break-inside: avoid, preventing
+ * orphaned headings at the bottom of a PDF page without blocking multi-page flow.
+ */
+export function splitSectionHtmlForPdf(raw: string): {
+  firstBlockHtml: string;
+  restHtml: string;
+} {
+  const formatted = formatRichHtmlForPdf(raw);
+  if (!formatted || typeof document === "undefined") {
+    return { firstBlockHtml: formatted, restHtml: "" };
+  }
+
+  const container = document.createElement("div");
+  container.innerHTML = formatted;
+
+  // Drop leading empty spacers
+  while (
+    container.firstChild &&
+    ((container.firstChild.nodeType === Node.TEXT_NODE &&
+      !(container.firstChild.textContent || "").trim()) ||
+      (container.firstChild.nodeType === Node.ELEMENT_NODE &&
+        !(container.firstChild as HTMLElement).textContent?.trim() &&
+        !(container.firstChild as HTMLElement).querySelector("img")))
+  ) {
+    container.removeChild(container.firstChild);
+  }
+
+  const firstNode = container.firstChild;
+  if (!firstNode) {
+    return { firstBlockHtml: "", restHtml: "" };
+  }
+
+  // Case A: First node is an inline/text node (e.g. "6 Months" or "Title<br>Line 1")
+  if (firstNode.nodeType === Node.TEXT_NODE || (firstNode instanceof HTMLElement && !["P", "DIV", "UL", "OL", "TABLE"].includes(firstNode.tagName))) {
+    const firstWrap = document.createElement("div");
+    firstWrap.className = "pdf-avoid";
+    while (container.firstChild) {
+      const n = container.firstChild;
+      if (n instanceof HTMLElement && (n.tagName === "BR" || ["P", "DIV", "UL", "OL", "TABLE"].includes(n.tagName))) {
+        if (n.tagName === "BR") container.removeChild(n);
+        break;
+      }
+      firstWrap.appendChild(n);
+    }
+    return {
+      firstBlockHtml: firstWrap.outerHTML,
+      restHtml: container.innerHTML,
+    };
+  }
+
+  const firstEl = firstNode as HTMLElement;
+
+  // Case B: First element is a list (<ul> or <ol>) with multiple items
+  if ((firstEl.tagName === "UL" || firstEl.tagName === "OL") && firstEl.children.length > 1) {
+    const firstList = document.createElement(firstEl.tagName.toLowerCase());
+    firstList.className = firstEl.className;
+    const firstLi = firstEl.children[0];
+    firstList.appendChild(firstLi);
+
+    if (firstEl.tagName === "OL") {
+      const currentStart = Number(firstEl.getAttribute("start") || "1");
+      firstEl.setAttribute("start", String(currentStart + 1));
+    }
+
+    return {
+      firstBlockHtml: firstList.outerHTML,
+      restHtml: container.innerHTML,
+    };
+  }
+
+  // Case C: First element is a <p> or <div> containing <br> and long content -> split at first <br>
+  if ((firstEl.tagName === "P" || firstEl.tagName === "DIV") && firstEl.querySelector("br") && (firstEl.textContent || "").length > 160) {
+    const firstLine = document.createElement(firstEl.tagName.toLowerCase());
+    firstLine.className = "pdf-avoid";
+    while (firstEl.firstChild) {
+      const child = firstEl.firstChild;
+      if (child instanceof HTMLElement && child.tagName === "BR") {
+        firstEl.removeChild(child);
+        break;
+      }
+      firstLine.appendChild(child);
+    }
+    return {
+      firstBlockHtml: firstLine.outerHTML,
+      restHtml: container.innerHTML,
+    };
+  }
+
+  // Case D: Normal first block element -> extract firstEl, leave rest
+  container.removeChild(firstEl);
+  firstEl.classList.add("pdf-avoid");
+  return {
+    firstBlockHtml: firstEl.outerHTML,
+    restHtml: container.innerHTML,
+  };
+}
