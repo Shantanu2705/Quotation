@@ -24,7 +24,7 @@ import jsPDF from "jspdf";
 import { Card, CardContent } from "@/components/ui/card";
 import { quotationTemplates } from "@/lib/quotationTemplates";
 import { useTemplates } from "@/hooks/useTemplates";
-import { getCachedLuxuryFramePng, LUXURY_PALETTE } from "@/lib/luxuryPdfArtwork";
+import { formatRichHtmlForPdf, getCachedLuxuryFramePng, LUXURY_PALETTE } from "@/lib/luxuryPdfArtwork";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -482,8 +482,8 @@ export default function QuotationDetailsPage() {
       <style type="text/css">
         {`
           @media print { @page { margin: 0; } }
-          .pdf-rich-body p {
-            margin: 0 0 4px 0;
+          .pdf-rich-body p, .pdf-rich-body div {
+            margin: 0 0 3px 0;
             line-height: 1.45;
           }
           .pdf-rich-body ul, .pdf-rich-body ol {
@@ -494,7 +494,7 @@ export default function QuotationDetailsPage() {
             margin: 0 0 2px 0;
             line-height: 1.4;
           }
-          .pdf-rich-body p, .pdf-rich-body li, .pdf-rich-body tr {
+          .pdf-rich-body .pdf-avoid, .pdf-rich-body li, .pdf-rich-body tr {
             page-break-inside: avoid;
             break-inside: avoid;
           }
@@ -579,9 +579,9 @@ export default function QuotationDetailsPage() {
                   <ListChecks size={16} /> REQUIREMENTS & SCOPE
                 </h4>
                 <div 
-                  className="text-xs whitespace-pre-wrap" 
+                  className="text-xs" 
                   style={{ color: LUXURY_PALETTE.navy }} 
-                  dangerouslySetInnerHTML={{ __html: (formData.requirements || "No specific requirements provided.").replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }}
+                  dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.requirements || "No specific requirements provided.") }}
                 />
               </div>
 
@@ -590,7 +590,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <PackageCheck size={16} /> SERVICE PACKAGE INCLUDES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.servicePackage.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.servicePackage) }} />
                 </div>
               )}
               {formData.projectDeliverables && (
@@ -598,7 +598,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Target size={16} /> PROJECT DELIVERABLES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.projectDeliverables.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.projectDeliverables) }} />
                 </div>
               )}
               {formData.importantNote && (
@@ -606,7 +606,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <AlertCircle size={16} /> IMPORTANT NOTE
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.importantNote.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.importantNote) }} />
                 </div>
               )}
               {formData.scheduleTimeFrame && (
@@ -614,7 +614,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Clock size={16} /> SCHEDULE TIME FRAME & PROJECT DURATION
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.scheduleTimeFrame.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.scheduleTimeFrame) }} />
                 </div>
               )}
               
@@ -623,7 +623,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Banknote size={16} /> PROJECT PAYMENT TERMS
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.projectPaymentTerms.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.projectPaymentTerms) }} />
                 </div>
               )}
               {formData.sampleOrCaseStudies && (
@@ -631,7 +631,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <LineChart size={16} /> SAMPLE OR CASE STUDIES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.sampleOrCaseStudies.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.sampleOrCaseStudies) }} />
                 </div>
               )}
               {formData.termsAndConditions && (
@@ -639,7 +639,7 @@ export default function QuotationDetailsPage() {
                   <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <ShieldAlert size={16} /> TERMS & CONDITIONS
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.termsAndConditions.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
+                  <div className="text-xs" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formatRichHtmlForPdf(formData.termsAndConditions) }} />
                 </div>
               )}
             </>

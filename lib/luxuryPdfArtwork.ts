@@ -238,3 +238,65 @@ export function getCachedLuxuryFramePng(): Promise<string> {
   }
   return cachedFramePngPromise;
 }
+
+/**
+ * Normalizes RichEditor HTML or plain-text templates for multi-page html2pdf rendering:
+ * - Prevents giant page-break gaps by only marking short single-block lines with `pdf-avoid`
+ * - Collapses empty paragraphs and excessive <br> gaps
+ * - Converts dark black text colors to royal navy
+ */
+export function formatRichHtmlForPdf(raw: string): string {
+  if (!raw) return "";
+
+  const colorFixed = raw
+    .replace(/color:\s*(#000000|#000|black|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\))/gi, "color: #0F2952")
+    .replace(/(<br\s*\/?>\s*){2,}/gi, '<br/><span style="display:block;height:4px;"></span>');
+
+  if (!/<[a-z][\s\S]*>/i.test(colorFixed)) {
+    const escaped = colorFixed
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    return escaped
+      .split(/\r?\n/)
+      .map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<div style="height:4px;"></div>';
+        return `<p class="pdf-avoid">${trimmed}</p>`;
+      })
+      .join("");
+  }
+
+  if (typeof document === "undefined") {
+    return colorFixed;
+  }
+
+  const container = document.createElement("div");
+  container.innerHTML = colorFixed;
+
+  const walk = (node: HTMLElement) => {
+    const children = Array.from(node.children) as HTMLElement[];
+    for (const child of children) {
+      const tag = child.tagName.toLowerCase();
+      if (tag === "p" || tag === "div") {
+        const text = (child.textContent || "").replace(/\u00a0/g, " ").trim();
+        const hasMediaOrList = !!child.querySelector("ul, ol, table, img");
+        if (!text && !hasMediaOrList) {
+          const spacer = document.createElement("div");
+          spacer.style.height = "4px";
+          child.replaceWith(spacer);
+          continue;
+        }
+        const hasBr = !!child.querySelector("br");
+        const hasBlockChildren = !!child.querySelector("p, div, ul, ol, table");
+        if (!hasBr && !hasBlockChildren && text.length <= 240) {
+          child.classList.add("pdf-avoid");
+        }
+      }
+      walk(child);
+    }
+  };
+
+  walk(container);
+  return container.innerHTML;
+}
