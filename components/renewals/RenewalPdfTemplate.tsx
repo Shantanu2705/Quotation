@@ -115,12 +115,12 @@ export const RenewalPdfTemplate = forwardRef<HTMLDivElement, RenewalPdfTemplateP
         >
           {/* Centered Prestigious Header */}
           <div style={{ textAlign: "center", marginBottom: "12px" }}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: "5px" }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "6px" }}>
               <img
                 src="/logo.png?v=3"
                 crossOrigin="anonymous"
                 alt="Digital Dictionary Logo"
-                style={{ maxHeight: "54px", objectFit: "contain" }}
+                style={{ height: "96px", width: "auto", objectFit: "contain" }}
               />
             </div>
             <h1

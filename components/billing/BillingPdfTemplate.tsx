@@ -179,7 +179,7 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                   src="/logo.png?v=3"
                   crossOrigin="anonymous"
                   alt="Digital Dictionary Logo"
-                  style={{ maxHeight: "58px", objectFit: "contain" }}
+                  style={{ height: "105px", width: "auto", objectFit: "contain" }}
                 />
               </div>
               <h1

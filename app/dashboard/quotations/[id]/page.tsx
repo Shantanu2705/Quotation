@@ -485,8 +485,8 @@ export default function QuotationDetailsPage() {
           <div style={{ padding: "4mm 17mm 0 17mm" }}>
             {/* Centered Prestigious Header */}
             <div style={{ textAlign: "center", marginBottom: "14px" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: "6px" }}>
-                <img src="/logo.png?v=3" crossOrigin="anonymous" alt="Digital Dictionary Logo" style={{ maxHeight: "58px", objectFit: "contain" }} />
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: "8px" }}>
+                <img src="/logo.png?v=3" crossOrigin="anonymous" alt="Digital Dictionary Logo" style={{ height: "105px", width: "auto", objectFit: "contain" }} />
               </div>
               <h1 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "26px", fontWeight: 700, letterSpacing: "2px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.15 }}>
                 DIGITAL DICTIONARY
