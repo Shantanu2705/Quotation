@@ -1,8 +1,12 @@
 "use client";
 
-import React, { forwardRef } from "react";
-import { UserCircle } from "lucide-react";
+import React, { forwardRef, useEffect, useState } from "react";
 import { formatINR, roundCurrency } from "@/lib/billingPdf";
+import {
+  getCachedLuxuryFramePng,
+  getCachedLuxuryFramePngSync,
+  LUXURY_PALETTE,
+} from "@/lib/luxuryPdfArtwork";
 
 export type BillingDocumentType =
   | "Advance Receipt"
@@ -32,7 +36,7 @@ export interface BillingPdfTemplateProps {
 
 const DOCUMENT_TITLES: Record<BillingDocumentType, string> = {
   "Advance Receipt": "ADVANCE RECEIPT",
-  "Full Payment Receipt": "TOTAL BILL PAID RECEIPT",
+  "Full Payment Receipt": "TOTAL BILL PAID",
   "GST Invoice": "GST INVOICE",
   "Blank Invoice": "INVOICE",
 };
@@ -60,6 +64,19 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
     },
     ref
   ) => {
+    const [framePng, setFramePng] = useState<string>(() => getCachedLuxuryFramePngSync());
+
+    useEffect(() => {
+      if (framePng) return;
+      let active = true;
+      getCachedLuxuryFramePng().then((url) => {
+        if (active && url) setFramePng(url);
+      });
+      return () => {
+        active = false;
+      };
+    }, [framePng]);
+
     const safeTotalBill = Math.max(0, roundCurrency(totalBillAmount));
     const safePreviousPaid = Math.max(0, roundCurrency(previousPaidAmount));
     const safeCurrentPayment = Math.max(0, roundCurrency(currentPaymentAmount));
@@ -69,8 +86,8 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
 
     const customerHeading =
       documentType === "GST Invoice" || documentType === "Blank Invoice"
-        ? "BILLED TO"
-        : "RECEIVED FROM";
+        ? "Billed To:"
+        : "Received From:";
 
     const currentPaymentLabel = (() => {
       if (documentType === "Advance Receipt") {
@@ -85,6 +102,9 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
       return "Payment Received";
     })();
 
+    const serifFont = 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
+    const sansFont = 'Arial, Helvetica, sans-serif';
+
     return (
       <div ref={ref} style={{ display: "none" }}>
         <div
@@ -92,17 +112,34 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
             position: "relative",
             width: "794px",
             minHeight: "1123px",
-            padding: "36px",
-            backgroundColor: "#ffffff",
-            color: "#1e3a8a",
-            fontFamily: "sans-serif",
-            border: "15px solid #DAA520",
+            padding: "46px 56px 40px 56px",
+            backgroundColor: LUXURY_PALETTE.paperBg,
+            color: LUXURY_PALETTE.navy,
+            fontFamily: sansFont,
             boxSizing: "border-box",
             display: "flex",
             flexDirection: "column",
+            overflow: "hidden",
           }}
         >
-          {/* Watermark */}
+          {/* Luxury Peacock-Feather & Filigree Frame */}
+          {framePng && (
+            <img
+              src={framePng}
+              alt=""
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "794px",
+                height: "1123px",
+                zIndex: 0,
+                pointerEvents: "none",
+              }}
+            />
+          )}
+
+          {/* Centered Subtle Brand Watermark */}
           <div
             style={{
               position: "absolute",
@@ -114,7 +151,7 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
               justifyContent: "center",
               alignItems: "center",
               zIndex: 0,
-              opacity: 0.1,
+              opacity: 0.075,
               pointerEvents: "none",
             }}
           >
@@ -122,7 +159,7 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
               src="/watermark.png"
               crossOrigin="anonymous"
               alt="watermark"
-              style={{ width: "80%", height: "auto", filter: "grayscale(100%)" }}
+              style={{ width: "360px", height: "auto", filter: "grayscale(100%)" }}
             />
           </div>
 
@@ -135,232 +172,258 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
               flexGrow: 1,
             }}
           >
-            {/* Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "24px",
-                paddingBottom: "18px",
-                borderBottom: "2px solid #DAA520",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            {/* Centered Prestigious Header */}
+            <div style={{ textAlign: "center", marginBottom: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: "6px" }}>
                 <img
                   src="/logo.png?v=3"
                   crossOrigin="anonymous"
                   alt="Digital Dictionary Logo"
-                  style={{ maxHeight: "105px", objectFit: "contain" }}
+                  style={{ maxHeight: "58px", objectFit: "contain" }}
                 />
               </div>
-              <div
+              <h1
                 style={{
-                  textAlign: "right",
-                  fontSize: "13px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-end",
-                  color: "#1e3a8a",
+                  fontFamily: serifFont,
+                  fontSize: "27px",
+                  fontWeight: 700,
+                  letterSpacing: "2px",
+                  color: LUXURY_PALETTE.navy,
+                  margin: 0,
+                  lineHeight: 1.15,
+                  textTransform: "uppercase",
                 }}
               >
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", marginBottom: "6px" }}>
-                  <p
-                    style={{
-                      fontWeight: 900,
-                      margin: 0,
-                      lineHeight: 1.15,
-                      fontSize: "22px",
-                      color: "#1e3a8a",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    📱 +91 6291111428
-                  </p>
-                  <p
-                    style={{
-                      fontWeight: 700,
-                      margin: "4px 0 0 0",
-                      fontSize: "14px",
-                      color: "#1e3a8a",
-                      letterSpacing: "0.5px",
-                    }}
-                  >
-                    ☎️ +91 6297868104 (Office)
-                  </p>
-                </div>
-                <p style={{ margin: "0 0 3px 0", fontWeight: 500 }}>
-                  📧 admin07digitaldictionary@gmail.com
-                </p>
-                <p style={{ margin: "0 0 3px 0", fontWeight: 500 }}>🌐 www.digitaldictionary.in</p>
-                <p style={{ margin: 0, fontWeight: 500, color: "#1e3a8a" }}>
-                  📍 Neelkamal Shopping Plaza, D.L.Roy Sarani, Ward 6, Siliguri, WB 734001
+                DIGITAL DICTIONARY
+              </h1>
+              <p
+                style={{
+                  fontFamily: serifFont,
+                  fontSize: "13px",
+                  color: LUXURY_PALETTE.gold,
+                  margin: "4px 0 0 0",
+                  letterSpacing: "0.4px",
+                }}
+              >
+                Crafting Digital Growth, Inspiring Brands
+              </p>
+            </div>
+
+            {/* 2-Column Contact Strip */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                fontSize: "11px",
+                color: LUXURY_PALETTE.navy,
+                paddingBottom: "14px",
+                marginBottom: "18px",
+                borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                lineHeight: 1.5,
+              }}
+            >
+              <div style={{ textAlign: "left" }}>
+                <p style={{ margin: 0, fontWeight: 600 }}>+91 6291111428 • +91 6297868104 (Office)</p>
+                <p style={{ margin: 0 }}>www.digitaldictionary.in</p>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ margin: 0, fontWeight: 600 }}>admin07digitaldictionary@gmail.com</p>
+                <p style={{ margin: 0 }}>
+                  Neelkamal Shopping Plaza, D.L.Roy Sarani, Siliguri, WB 734001
                 </p>
               </div>
             </div>
 
-            {/* Document Badge & Meta */}
+            {/* Centered Document Title */}
+            <div style={{ textAlign: "center", marginBottom: "22px" }}>
+              <h2
+                style={{
+                  fontFamily: serifFont,
+                  fontSize: "30px",
+                  fontWeight: 700,
+                  letterSpacing: "2.2px",
+                  color: LUXURY_PALETTE.navy,
+                  margin: 0,
+                  lineHeight: 1.1,
+                }}
+              >
+                {DOCUMENT_TITLES[documentType]}
+              </h2>
+              <div style={{ marginTop: "8px", display: "flex", justifyContent: "center" }}>
+                <span
+                  style={{
+                    backgroundColor: hasRemainingBalance
+                      ? LUXURY_PALETTE.redBg
+                      : LUXURY_PALETTE.emeraldBg,
+                    color: hasRemainingBalance
+                      ? LUXURY_PALETTE.redDark
+                      : LUXURY_PALETTE.emeraldDark,
+                    border: `1px solid ${
+                      hasRemainingBalance
+                        ? LUXURY_PALETTE.redBorder
+                        : LUXURY_PALETTE.emeraldBorder
+                    }`,
+                    padding: "2px 12px",
+                    borderRadius: "9999px",
+                    fontSize: "10.5px",
+                    fontWeight: 700,
+                    letterSpacing: "0.9px",
+                  }}
+                >
+                  {hasRemainingBalance ? "BALANCE DUE" : "PAID IN FULL"}
+                </span>
+              </div>
+            </div>
+
+            {/* Client & Meta Two-Column Info */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "flex-start",
                 marginBottom: "24px",
-                fontWeight: 700,
-                fontSize: "13px",
-                color: "#C5A059",
+                gap: "24px",
               }}
             >
-              <div>
-                <p style={{ margin: "0 0 4px 0" }}>INVOICE NO : {invoiceNumber}</p>
-                {quotationSerial && (
-                  <p style={{ margin: 0 }}>QUOTATION ID : {quotationSerial}</p>
+              <div style={{ flex: 1, fontSize: "13px", lineHeight: 1.5 }}>
+                <p
+                  style={{
+                    fontFamily: serifFont,
+                    fontWeight: 700,
+                    fontSize: "14px",
+                    color: LUXURY_PALETTE.navy,
+                    margin: "0 0 4px 0",
+                  }}
+                >
+                  {customerHeading}
+                </p>
+                {companyName && (
+                  <p
+                    style={{
+                      margin: 0,
+                      fontWeight: 700,
+                      fontSize: "14px",
+                      textTransform: "uppercase",
+                      color: LUXURY_PALETTE.goldText,
+                    }}
+                  >
+                    {companyName}
+                  </p>
+                )}
+                <p
+                  style={{
+                    margin: 0,
+                    fontWeight: 700,
+                    fontSize: "14px",
+                    textTransform: "uppercase",
+                    color: LUXURY_PALETTE.navy,
+                  }}
+                >
+                  {customerName || "Customer Name"}
+                </p>
+                {email && (
+                  <p style={{ margin: "2px 0 0 0", fontSize: "11.5px", color: LUXURY_PALETTE.navyLight }}>
+                    {email}
+                  </p>
+                )}
+                {mobileNumber && (
+                  <p style={{ margin: "1px 0 0 0", fontSize: "11.5px", color: LUXURY_PALETTE.navyLight }}>
+                    {mobileNumber}
+                  </p>
+                )}
+                {address && (
+                  <p
+                    style={{
+                      margin: "3px 0 0 0",
+                      fontSize: "10.5px",
+                      textTransform: "uppercase",
+                      whiteSpace: "pre-wrap",
+                      color: LUXURY_PALETTE.navyLight,
+                    }}
+                  >
+                    {address}
+                  </p>
+                )}
+                {gstNumber && (
+                  <p
+                    style={{
+                      margin: "4px 0 0 0",
+                      fontSize: "11.5px",
+                      fontWeight: 700,
+                      textTransform: "uppercase",
+                      color: LUXURY_PALETTE.navy,
+                    }}
+                  >
+                    GSTIN: {gstNumber}
+                  </p>
                 )}
               </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "8px", marginBottom: "6px" }}>
-                  <span
-                    style={{
-                      backgroundColor: "#fef3c7",
-                      color: "#92400e",
-                      border: "1px solid #f59e0b",
-                      padding: "3px 10px",
-                      borderRadius: "9999px",
-                      fontSize: "11px",
-                      fontWeight: 800,
-                      letterSpacing: "0.8px",
-                    }}
-                  >
-                    {DOCUMENT_TITLES[documentType]}
-                  </span>
-                  <span
-                    style={{
-                      backgroundColor: hasRemainingBalance ? "#fef2f2" : "#ecfdf5",
-                      color: hasRemainingBalance ? "#991b1b" : "#065f46",
-                      border: hasRemainingBalance ? "1px solid #fca5a5" : "1px solid #6ee7b7",
-                      padding: "3px 10px",
-                      borderRadius: "9999px",
-                      fontSize: "11px",
-                      fontWeight: 800,
-                      letterSpacing: "0.6px",
-                    }}
-                  >
-                    {hasRemainingBalance ? "BALANCE DUE" : "PAID IN FULL"}
-                  </span>
-                </div>
-                <span>Date : {dateLabel}</span>
+
+              <div
+                style={{
+                  textAlign: "right",
+                  fontSize: "13px",
+                  lineHeight: 1.7,
+                  color: LUXURY_PALETTE.navy,
+                  minWidth: "215px",
+                }}
+              >
+                <p style={{ margin: 0 }}>
+                  <span style={{ fontFamily: serifFont, fontWeight: 700 }}>Date: </span>
+                  <span>{dateLabel}</span>
+                </p>
+                <p style={{ margin: 0 }}>
+                  <span style={{ fontFamily: serifFont, fontWeight: 700 }}>Invoice #: </span>
+                  <span style={{ fontWeight: 600 }}>{invoiceNumber}</span>
+                </p>
+                {quotationSerial && (
+                  <p style={{ margin: 0 }}>
+                    <span style={{ fontFamily: serifFont, fontWeight: 700 }}>Quotation #: </span>
+                    <span style={{ fontWeight: 600 }}>{quotationSerial}</span>
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* Customer */}
-            <div style={{ marginBottom: "28px" }}>
-              <h3
-                style={{
-                  color: "#C5A059",
-                  fontWeight: 900,
-                  letterSpacing: "1.5px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  fontSize: "13px",
-                  margin: "0 0 10px 0",
-                  textTransform: "uppercase",
-                }}
-              >
-                <UserCircle size={18} /> {customerHeading}
-              </h3>
-              {companyName && (
-                <p
-                  style={{
-                    fontSize: "18px",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    margin: 0,
-                    color: "#d97706",
-                  }}
-                >
-                  {companyName}
-                </p>
-              )}
-              <p
-                style={{
-                  margin: 0,
-                  textTransform: "uppercase",
-                  fontWeight: companyName ? 600 : 700,
-                  fontSize: companyName ? "15px" : "18px",
-                  color: companyName ? "#1e3a8a" : "#d97706",
-                }}
-              >
-                {customerName || "Customer Name"}
-              </p>
-              {email && (
-                <p style={{ margin: "2px 0 0 0", textTransform: "uppercase", fontSize: "13px", color: "#1e3a8a" }}>
-                  {email}
-                </p>
-              )}
-              {mobileNumber && (
-                <p style={{ margin: "2px 0 0 0", fontSize: "13px", color: "#1e3a8a" }}>{mobileNumber}</p>
-              )}
-              {address && (
-                <p
-                  style={{
-                    margin: "4px 0 0 0",
-                    textTransform: "uppercase",
-                    whiteSpace: "pre-wrap",
-                    color: "#1e3a8a",
-                    fontSize: "11px",
-                  }}
-                >
-                  {address}
-                </p>
-              )}
-              {gstNumber && (
-                <p
-                  style={{
-                    margin: "6px 0 0 0",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    fontSize: "13px",
-                    color: "#1e3a8a",
-                  }}
-                >
-                  GSTIN: {gstNumber}
-                </p>
-              )}
-            </div>
-
-            {/* Line Items Table */}
+            {/* Luxury Royal-Navy & Gold Grid Table */}
             <table
               style={{
                 width: "100%",
-                textAlign: "left",
                 borderCollapse: "collapse",
-                marginBottom: "28px",
+                backgroundColor: "rgba(255, 255, 255, 0.62)",
               }}
             >
               <thead>
-                <tr>
+                <tr style={{ backgroundColor: LUXURY_PALETTE.navy }}>
                   <th
                     style={{
-                      padding: "10px 14px",
+                      padding: "11px 16px",
+                      textAlign: "left",
+                      fontFamily: serifFont,
+                      fontSize: "12.5px",
                       fontWeight: 700,
-                      width: "72%",
-                      color: "#1e3a8a",
-                      borderBottom: "2px solid #b8860b",
+                      letterSpacing: "0.8px",
+                      color: LUXURY_PALETTE.headerGoldText,
+                      border: `1px solid ${LUXURY_PALETTE.navy}`,
+                      width: "70%",
                     }}
                   >
-                    Description
+                    ITEMIZED DESCRIPTION
                   </th>
                   <th
                     style={{
-                      padding: "10px 14px",
-                      fontWeight: 700,
+                      padding: "11px 16px",
                       textAlign: "right",
-                      color: "#1e3a8a",
-                      borderBottom: "2px solid #b8860b",
+                      fontFamily: serifFont,
+                      fontSize: "12.5px",
+                      fontWeight: 700,
+                      letterSpacing: "0.8px",
+                      color: LUXURY_PALETTE.headerGoldText,
+                      border: `1px solid ${LUXURY_PALETTE.navy}`,
                     }}
                   >
-                    Amount
+                    AMOUNT
                   </th>
                 </tr>
               </thead>
@@ -368,9 +431,10 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                 <tr>
                   <td
                     style={{
-                      padding: "12px 14px",
-                      color: "#1e3a8a",
-                      borderBottom: "1px solid #b8860b",
+                      padding: "13px 16px",
+                      fontSize: "13.5px",
+                      color: LUXURY_PALETTE.navy,
+                      border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                     }}
                   >
                     {documentType === "Blank Invoice"
@@ -379,11 +443,12 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                   </td>
                   <td
                     style={{
-                      padding: "12px 14px",
+                      padding: "13px 16px",
                       textAlign: "right",
-                      fontWeight: 600,
-                      color: "#1e3a8a",
-                      borderBottom: "1px solid #b8860b",
+                      fontSize: "13.5px",
+                      fontWeight: 700,
+                      color: LUXURY_PALETTE.navy,
+                      border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                     }}
                   >
                     ₹{formatINR(safeTotalBill)}
@@ -394,20 +459,22 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                   <tr>
                     <td
                       style={{
-                        padding: "12px 14px",
-                        color: "#1e3a8a",
-                        borderBottom: "1px solid #b8860b",
+                        padding: "13px 16px",
+                        fontSize: "13.5px",
+                        color: LUXURY_PALETTE.navy,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                       }}
                     >
                       Previous Payment(s) Received
                     </td>
                     <td
                       style={{
-                        padding: "12px 14px",
+                        padding: "13px 16px",
                         textAlign: "right",
-                        fontWeight: 600,
-                        color: "#065f46",
-                        borderBottom: "1px solid #b8860b",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: LUXURY_PALETTE.emeraldDark,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                       }}
                     >
                       - ₹{formatINR(safePreviousPaid)}
@@ -419,222 +486,253 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                   <tr>
                     <td
                       style={{
-                        padding: "12px 14px",
-                        color: "#1e3a8a",
-                        borderBottom: "1px solid #b8860b",
+                        padding: "13px 16px",
+                        fontSize: "13.5px",
+                        color: LUXURY_PALETTE.navy,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                       }}
                     >
                       {currentPaymentLabel}
                     </td>
                     <td
                       style={{
-                        padding: "12px 14px",
+                        padding: "13px 16px",
                         textAlign: "right",
-                        fontWeight: 600,
-                        color: "#065f46",
-                        borderBottom: "1px solid #b8860b",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: LUXURY_PALETTE.emeraldDark,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
                       }}
                     >
                       - ₹{formatINR(safeCurrentPayment)}
                     </td>
                   </tr>
                 )}
+
+                {/* Subtle empty ruled row matching stationery aesthetic */}
+                <tr>
+                  <td
+                    style={{
+                      height: "26px",
+                      border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                    }}
+                  />
+                  <td
+                    style={{
+                      height: "26px",
+                      border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                    }}
+                  />
+                </tr>
               </tbody>
             </table>
 
-            {/* Payment Summary Cards */}
+            {/* Right-Aligned Summary Grid + Conditional Bank Details */}
             <div
               style={{
                 display: "flex",
-                justifyContent: "space-between",
-                gap: "18px",
-                marginBottom: "24px",
+                justifyContent: hasRemainingBalance ? "space-between" : "flex-end",
+                alignItems: "flex-start",
+                marginTop: "0px",
+                gap: "20px",
               }}
             >
-              <div
-                style={{
-                  width: "50%",
-                  padding: "18px 20px",
-                  borderRadius: "8px",
-                  backgroundColor: "#ecfdf5",
-                  border: "1px solid #a7f3d0",
-                }}
-              >
+              {/* Bank Details & QR ONLY when remainingAmount > 0 */}
+              {hasRemainingBalance && (
                 <div
                   style={{
                     display: "flex",
-                    justifyContent: "space-between",
+                    gap: "12px",
                     alignItems: "center",
-                    gap: "10px",
+                    marginTop: "18px",
+                    padding: "10px 12px",
+                    backgroundColor: "rgba(255, 255, 255, 0.78)",
+                    border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                    borderRadius: "4px",
                   }}
                 >
-                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#065f46" }}>
-                    Total Amount Received
-                  </span>
-                  <span style={{ fontSize: "20px", fontWeight: 900, color: "#064e3b" }}>
-                    ₹{formatINR(safeReceived)}
-                  </span>
+                  <div
+                    style={{
+                      color: LUXURY_PALETTE.navy,
+                      fontSize: "11.5px",
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontFamily: serifFont,
+                        fontWeight: 700,
+                        margin: "0 0 3px 0",
+                        color: LUXURY_PALETTE.goldText,
+                        fontSize: "12px",
+                      }}
+                    >
+                      Bank Details (For Remaining Balance):
+                    </p>
+                    <p style={{ margin: 0, fontWeight: 700 }}>Digital Dictionary</p>
+                    <p style={{ margin: 0 }}>Axis Bank Bagdogra Branch</p>
+                    <p style={{ margin: 0 }}>
+                      A/C No: <span style={{ fontWeight: 700 }}>926020029844176</span>
+                    </p>
+                    <p style={{ margin: 0 }}>
+                      IFSC: <span style={{ fontWeight: 700 }}>UTIB0005857</span>
+                    </p>
+                  </div>
+                  <div
+                    style={{
+                      padding: "4px",
+                      border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                      backgroundColor: "#ffffff",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    <img
+                      src="/QR.jpeg"
+                      crossOrigin="anonymous"
+                      alt="QR Code"
+                      style={{
+                        width: "80px",
+                        height: "80px",
+                        display: "block",
+                        objectFit: "contain",
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <div
+              {/* Totals Grid attached cleanly to the right of the table */}
+              <table
                 style={{
-                  width: "50%",
-                  padding: "18px 20px",
-                  borderRadius: "8px",
-                  backgroundColor: hasRemainingBalance ? "#fef2f2" : "#f0fdf4",
-                  border: hasRemainingBalance ? "1px solid #fecaca" : "1px solid #bbf7d0",
+                  borderCollapse: "collapse",
+                  minWidth: "300px",
+                  backgroundColor: "rgba(255, 255, 255, 0.72)",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "10px",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: 700,
-                      color: hasRemainingBalance ? "#991b1b" : "#166534",
-                    }}
-                  >
-                    Remaining Amount
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "20px",
-                      fontWeight: 900,
-                      color: hasRemainingBalance ? "#7f1d1d" : "#14532d",
-                    }}
-                  >
-                    {hasRemainingBalance ? `₹${formatINR(safeRemaining)}` : "₹0.00 (Paid)"}
-                  </span>
-                </div>
-              </div>
+                <tbody>
+                  <tr>
+                    <td
+                      style={{
+                        padding: "9px 14px",
+                        fontFamily: serifFont,
+                        fontSize: "13.5px",
+                        fontWeight: 600,
+                        color: LUXURY_PALETTE.navy,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                        borderTop: "none",
+                      }}
+                    >
+                      Total Bill Amount
+                    </td>
+                    <td
+                      style={{
+                        padding: "9px 14px",
+                        textAlign: "right",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: LUXURY_PALETTE.navy,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                        borderTop: "none",
+                      }}
+                    >
+                      ₹{formatINR(safeTotalBill)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style={{
+                        padding: "9px 14px",
+                        fontFamily: serifFont,
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: LUXURY_PALETTE.emeraldDark,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                      }}
+                    >
+                      Total Amount Received
+                    </td>
+                    <td
+                      style={{
+                        padding: "9px 14px",
+                        textAlign: "right",
+                        fontSize: "14px",
+                        fontWeight: 800,
+                        color: LUXURY_PALETTE.emeraldText,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                      }}
+                    >
+                      ₹{formatINR(safeReceived)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style={{
+                        padding: "10px 14px",
+                        fontFamily: serifFont,
+                        fontSize: "14.5px",
+                        fontWeight: 700,
+                        color: hasRemainingBalance
+                          ? LUXURY_PALETTE.redDark
+                          : LUXURY_PALETTE.navy,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                      }}
+                    >
+                      Remaining Amount
+                    </td>
+                    <td
+                      style={{
+                        padding: "10px 14px",
+                        textAlign: "right",
+                        fontSize: "15px",
+                        fontWeight: 800,
+                        color: hasRemainingBalance
+                          ? LUXURY_PALETTE.redText
+                          : LUXURY_PALETTE.goldText,
+                        border: `1px solid ${LUXURY_PALETTE.goldLight}`,
+                      }}
+                    >
+                      {hasRemainingBalance ? `₹${formatINR(safeRemaining)}` : "₹0.00 (Paid)"}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
             {/* Spacer */}
             <div style={{ flexGrow: 1 }} />
 
-            {/* Footer - Totals, Conditional Bank Details + QR, and Stamp */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                marginTop: "24px",
-                marginBottom: "8px",
-                paddingTop: "20px",
-                borderTop: "1px solid #b8860b",
-                gap: "16px",
-              }}
-            >
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "16px", fontWeight: 700, color: "#1e3a8a" }}>
-                    Total Bill Amount:
-                  </span>
-                  <span style={{ fontSize: "18px", fontWeight: 900, color: "#1e3a8a" }}>
-                    ₹ {formatINR(safeTotalBill)}/-
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "15px", fontWeight: 700, color: "#065f46" }}>
-                    Total Amount Received:
-                  </span>
-                  <span style={{ fontSize: "17px", fontWeight: 900, color: "#064e3b" }}>
-                    ₹ {formatINR(safeReceived)}/-
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span
-                    style={{
-                      fontSize: "15px",
-                      fontWeight: 700,
-                      color: hasRemainingBalance ? "#991b1b" : "#166534",
-                    }}
-                  >
-                    Remaining Amount:
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "17px",
-                      fontWeight: 900,
-                      color: hasRemainingBalance ? "#7f1d1d" : "#14532d",
-                    }}
-                  >
-                    ₹ {formatINR(safeRemaining)}/-
-                  </span>
-                </div>
-
-                {/* Only render Bank Details & QR if there is a remaining amount > 0 */}
-                {hasRemainingBalance && (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "14px",
-                      alignItems: "center",
-                      marginTop: "10px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        color: "#1e3a8a",
-                        backgroundColor: "#f8fafc",
-                        border: "1px solid #cbd5e1",
-                        width: "270px",
-                        padding: "10px 12px",
-                        borderRadius: "6px",
-                        fontSize: "12px",
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      <p style={{ fontWeight: 700, margin: "0 0 4px 0", color: "#d97706" }}>
-                        Bank Details:
-                      </p>
-                      <p style={{ margin: 0, fontWeight: 700 }}>Digital Dictionary</p>
-                      <p style={{ margin: 0 }}>Axis Bank Bagdogra Branch</p>
-                      <p style={{ margin: 0 }}>
-                        Account No: <span style={{ fontWeight: 700 }}>926020029844176</span>
-                      </p>
-                      <p style={{ margin: 0 }}>
-                        IFSC Code: <span style={{ fontWeight: 700 }}>UTIB0005857</span>
-                      </p>
-                    </div>
-                    <div
-                      style={{
-                        padding: "6px",
-                        border: "1px solid #cbd5e1",
-                        backgroundColor: "#ffffff",
-                        borderRadius: "6px",
-                      }}
-                    >
-                      <img
-                        src="/QR.jpeg"
-                        crossOrigin="anonymous"
-                        alt="QR Code"
-                        style={{
-                          width: "86px",
-                          height: "86px",
-                          display: "block",
-                          objectFit: "contain",
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+            {/* Thank You Flourish & Signature / Stamp Footer */}
+            <div style={{ textAlign: "center", marginTop: "24px", marginBottom: "8px" }}>
+              <p
+                style={{
+                  fontFamily: serifFont,
+                  fontStyle: "italic",
+                  fontSize: "22px",
+                  color: LUXURY_PALETTE.gold,
+                  margin: "0 0 8px 0",
+                }}
+              >
+                Thank You For Your Business!
+              </p>
+              <p
+                style={{
+                  fontSize: "10.5px",
+                  color: LUXURY_PALETTE.navyLight,
+                  margin: "0 auto 18px auto",
+                  maxWidth: "520px",
+                  lineHeight: 1.45,
+                }}
+              >
+                Thank you for partnering with Digital Dictionary. All services are governed by the
+                agreed quotation terms &amp; conditions.
+              </p>
 
               <div
                 style={{
-                  textAlign: "center",
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  flexShrink: 0,
+                  marginTop: "6px",
                 }}
               >
                 <img
@@ -642,24 +740,25 @@ export const BillingPdfTemplate = forwardRef<HTMLDivElement, BillingPdfTemplateP
                   crossOrigin="anonymous"
                   alt="Digital Dictionary Stamp"
                   style={{
-                    width: "155px",
+                    width: "145px",
                     height: "auto",
                     transform: "rotate(2deg)",
-                    marginBottom: "8px",
+                    marginBottom: "4px",
                   }}
                 />
-                <p
+                <div
                   style={{
-                    fontSize: "13px",
-                    fontWeight: 700,
-                    margin: "4px 0 0 0",
-                    color: "#1e3a8a",
-                    borderTop: "1px solid #1e3a8a",
+                    width: "210px",
+                    borderTop: `1px solid ${LUXURY_PALETTE.navy}`,
                     paddingTop: "4px",
+                    fontFamily: serifFont,
+                    fontStyle: "italic",
+                    fontSize: "14px",
+                    color: LUXURY_PALETTE.navy,
                   }}
                 >
-                  Authorized Stamp and Signature
-                </p>
+                  Authorized Stamp &amp; Signature
+                </div>
               </div>
             </div>
           </div>

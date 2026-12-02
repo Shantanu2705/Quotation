@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useState, useRef, useEffect } from "react";
 import { BillingPdfTemplate } from "./BillingPdfTemplate";
 import { formatINR, generateBillingPdf, resolveInvoicePaymentSummary } from "@/lib/billingPdf";
+import { getCachedLuxuryFramePng } from "@/lib/luxuryPdfArtwork";
 
 interface InvoicesTableProps {
   invoices: Invoice[];
@@ -28,11 +29,16 @@ export function InvoicesTable({ invoices, quotations, loading, type }: InvoicesT
   const printRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    getCachedLuxuryFramePng();
+  }, []);
+
+  useEffect(() => {
     if (!downloadingId || !selectedInvoice || !selectedQuotation) return;
 
     let cancelled = false;
     const run = async () => {
       try {
+        await getCachedLuxuryFramePng();
         await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
         if (cancelled || !printRef.current) return;
         await generateBillingPdf(printRef.current, selectedInvoice.invoiceNumber);

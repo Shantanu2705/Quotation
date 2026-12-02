@@ -24,6 +24,7 @@ import jsPDF from "jspdf";
 import { Card, CardContent } from "@/components/ui/card";
 import { quotationTemplates } from "@/lib/quotationTemplates";
 import { useTemplates } from "@/hooks/useTemplates";
+import { getCachedLuxuryFramePng, LUXURY_PALETTE } from "@/lib/luxuryPdfArtwork";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -133,10 +134,11 @@ export default function QuotationDetailsPage() {
         }
       }
       
+      const frameBase64 = await getCachedLuxuryFramePng();
       const html2pdf = (await import('html2pdf.js')).default;
       
       const opt: any = {
-        margin: [12, 0, 12, 0],
+        margin: [18, 0, 18, 0],
         filename: `${quotation.serialNumber}_Quotation.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 794 },
@@ -152,12 +154,16 @@ export default function QuotationDetailsPage() {
         for (let i = 1; i <= totalPages; i++) {
           pdf.setPage(i);
           
-          pdf.setDrawColor(218, 165, 32);
-          pdf.setLineWidth(2);
-          pdf.rect(5, 5, pdfWidth - 10, pdfHeight - 10);
+          if (frameBase64) {
+            pdf.addImage(frameBase64, 'PNG', 0, 0, pdfWidth, pdfHeight);
+          } else {
+            pdf.setDrawColor(197, 160, 89);
+            pdf.setLineWidth(0.5);
+            pdf.rect(6, 6, pdfWidth - 12, pdfHeight - 12);
+          }
           
           if (wmBase64 && wmWidth > 0) {
-            const w = 150;
+            const w = 135;
             const h = (wmHeight * w) / wmWidth;
             pdf.addImage(wmBase64, 'PNG', (pdfWidth - w) / 2, (pdfHeight - h) / 2, w, h);
           }
@@ -244,12 +250,15 @@ export default function QuotationDetailsPage() {
   const currentTemplate = templates.find(t => t.id === formData.serviceType);
 
   const headingStyle = {
-    color: "#C5A059",
-    fontWeight: "900",
+    color: LUXURY_PALETTE.navy,
+    fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif',
+    fontWeight: "700",
     letterSpacing: "1px",
     display: "flex",
     alignItems: "center",
-    gap: "8px"
+    gap: "8px",
+    borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`,
+    paddingBottom: "5px"
   };
 
   return (
@@ -472,52 +481,70 @@ export default function QuotationDetailsPage() {
         {`@page { margin: 0; }`}
       </style>
       <div className="absolute top-0 left-0 -z-50 opacity-0 pointer-events-none print:static print:opacity-100 print:z-auto print:pointer-events-auto overflow-hidden h-0 print:h-auto print:overflow-visible">
-        <div ref={printRef} className="print:block w-[794px] print:w-full" style={{ backgroundColor: "#ffffff", color: "#1e3a8a", fontFamily: "Arial, Helvetica, sans-serif", paddingBottom: "1px", boxSizing: "border-box" }}>
-          <div style={{ padding: "0 15mm" }}>
-            {/* Header */}
-            <div className="flex justify-between items-start mb-8 pb-6" style={{ borderBottom: "2px solid #DAA520" }}>
-              <div className="flex items-center gap-4">
-                <img src="/logo.png?v=3" alt="Digital Dictionary Logo" style={{ maxHeight: "120px", objectFit: "contain" }} />
+        <div ref={printRef} className="print:block w-[794px] print:w-full" style={{ backgroundColor: "#ffffff", color: LUXURY_PALETTE.navy, fontFamily: "Arial, Helvetica, sans-serif", paddingBottom: "1px", boxSizing: "border-box" }}>
+          <div style={{ padding: "4mm 17mm 0 17mm" }}>
+            {/* Centered Prestigious Header */}
+            <div style={{ textAlign: "center", marginBottom: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: "6px" }}>
+                <img src="/logo.png?v=3" crossOrigin="anonymous" alt="Digital Dictionary Logo" style={{ maxHeight: "58px", objectFit: "contain" }} />
               </div>
-              <div className="text-right text-sm flex flex-col items-end" style={{ color: "#1e3a8a" }}>
-                <div className="flex flex-col items-end mb-2">
-                  <p className="font-black m-0 leading-tight" style={{ fontSize: "24px", color: "#1e3a8a", letterSpacing: "1px" }}>
-                    📱 +91 6291111428
-                  </p>
-                  <p className="font-bold m-0 mt-1" style={{ fontSize: "15px", color: "#1e3a8a", letterSpacing: "0.5px" }}>
-                    ☎️ +91 6297868104 (Office)
-                  </p>
-                </div>
-                <p className="mb-1 font-medium">📧 admin07digitaldictionary@gmail.com</p>
-                <p className="mb-1 font-medium">🌐 www.digitaldictionary.in</p>
-                <p className="m-0 font-medium" style={{ color: "#1e3a8a" }}>📍 Neelkamal Shopping Plaza, D.L.Roy Sarani, Ward 6, Siliguri, WB 734001</p>
-              </div>
-            </div>
-
-            {/* Meta */}
-            <div className="flex justify-between items-center mb-8 font-bold text-sm" style={{ color: "#C5A059" }}>
-              <span>QUOTATION ID : {quotation.serialNumber}</span>
-              <span>Date : {formData.quotationDate ? new Date(formData.quotationDate).toLocaleDateString('en-GB').replace(/\//g, '-') : new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}</span>
-            </div>
-
-            {/* Customer */}
-            <div className="mb-10 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-              <h3 className="text-sm mb-3 uppercase tracking-wider" style={headingStyle}>
-                <UserCircle size={18} /> CUSTOMER DETAILS
-              </h3>
-              {formData.companyName && <p className="text-lg font-bold uppercase m-0" style={{ color: "#d97706" }}>{formData.companyName}</p>}
-              <p className={formData.companyName ? "m-0 font-semibold uppercase" : "text-lg font-bold uppercase m-0"} style={formData.companyName ? { color: "#1e3a8a" } : { color: "#d97706" }}>
-                {formData.customerName || "Customer Name"}
+              <h1 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "26px", fontWeight: 700, letterSpacing: "2px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.15 }}>
+                DIGITAL DICTIONARY
+              </h1>
+              <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "12.5px", color: LUXURY_PALETTE.gold, margin: "4px 0 0 0", letterSpacing: "0.4px" }}>
+                Crafting Digital Growth, Inspiring Brands
               </p>
-              {formData.email && <p className="m-0 uppercase" style={{ color: "#1e3a8a" }}>{formData.email}</p>}
-              <p className="m-0" style={{ color: "#1e3a8a" }}>{formData.mobileNumber || "NO NUMBER PROVIDED"}</p>
-              {formData.address && <p className="m-0 uppercase whitespace-pre-wrap mt-1" style={{ color: "#1e3a8a", fontSize: "11px" }}>{formData.address}</p>}
             </div>
 
-            {/* Service Title */}
-            <div className="mb-6 print:mt-8" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-              <h2 className="text-xl font-bold uppercase m-0" style={headingStyle}>
-                <Settings2 size={24} /> {currentTemplate?.id || `${formData.serviceType.toUpperCase()} SERVICE`}
+            {/* 2-Column Contact Strip */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", fontSize: "11px", color: LUXURY_PALETTE.navy, paddingBottom: "12px", marginBottom: "16px", borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`, lineHeight: 1.5 }}>
+              <div style={{ textAlign: "left" }}>
+                <p style={{ margin: 0, fontWeight: 600 }}>+91 6291111428 • +91 6297868104 (Office)</p>
+                <p style={{ margin: 0 }}>www.digitaldictionary.in</p>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p style={{ margin: 0, fontWeight: 600 }}>admin07digitaldictionary@gmail.com</p>
+                <p style={{ margin: 0 }}>Neelkamal Shopping Plaza, D.L.Roy Sarani, Siliguri, WB 734001</p>
+              </div>
+            </div>
+
+            {/* Centered QUOTATION Title */}
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <h2 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "30px", fontWeight: 700, letterSpacing: "2.4px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.1 }}>
+                QUOTATION
+              </h2>
+            </div>
+
+            {/* Customer & Meta Two-Column Row */}
+            <div className="mb-8 print:pt-2" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "24px" }}>
+              <div style={{ flex: 1, fontSize: "12.5px", lineHeight: 1.5 }}>
+                <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: "13.5px", color: LUXURY_PALETTE.navy, margin: "0 0 4px 0" }}>
+                  Client Name:
+                </p>
+                {formData.companyName && <p style={{ fontSize: "14px", fontWeight: 700, textTransform: "uppercase", margin: 0, color: LUXURY_PALETTE.goldText }}>{formData.companyName}</p>}
+                <p style={{ margin: 0, fontSize: "14px", fontWeight: 700, textTransform: "uppercase", color: LUXURY_PALETTE.navy }}>
+                  {formData.customerName || "Customer Name"}
+                </p>
+                {formData.email && <p style={{ margin: "2px 0 0 0", fontSize: "11.5px", color: LUXURY_PALETTE.navyLight }}>{formData.email}</p>}
+                <p style={{ margin: "1px 0 0 0", fontSize: "11.5px", color: LUXURY_PALETTE.navyLight }}>{formData.mobileNumber || "NO NUMBER PROVIDED"}</p>
+                {formData.address && <p style={{ margin: "3px 0 0 0", textTransform: "uppercase", whiteSpace: "pre-wrap", color: LUXURY_PALETTE.navyLight, fontSize: "10.5px" }}>{formData.address}</p>}
+              </div>
+              <div style={{ textAlign: "right", fontSize: "12.5px", lineHeight: 1.7, color: LUXURY_PALETTE.navy, minWidth: "200px" }}>
+                <p style={{ margin: 0 }}>
+                  <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700 }}>Date: </span>
+                  <span>{formData.quotationDate ? new Date(formData.quotationDate).toLocaleDateString('en-GB').replace(/\//g, '-') : new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}</span>
+                </p>
+                <p style={{ margin: 0 }}>
+                  <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700 }}>Quote #: </span>
+                  <span style={{ fontWeight: 600 }}>{quotation.serialNumber}</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Service Title Bar */}
+            <div className="mb-6 print:mt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', backgroundColor: LUXURY_PALETTE.navy, padding: "9px 14px", borderRadius: "2px" }}>
+              <h2 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "15px", fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", margin: 0, color: LUXURY_PALETTE.headerGoldText, display: "flex", alignItems: "center", gap: "8px" }}>
+                <Settings2 size={18} /> {currentTemplate?.id || `${formData.serviceType.toUpperCase()} SERVICE`}
               </h2>
             </div>
 
@@ -596,34 +623,40 @@ export default function QuotationDetailsPage() {
             {/* Spacer to push footer down (if flex was used, but here it's just flow) */}
             <div style={{ flexGrow: 1 }}></div>
 
-            {/* Footer Container (keeps Amount and Address together to prevent slicing) */}
-            <div style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginTop: '3rem' }}>
-              {/* Footer content - Amount and Sign */}
-              <div className="flex justify-between items-end mb-8 pt-8" style={{ borderTop: "1px solid #b8860b" }}>
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-bold" style={{ color: "#1e3a8a" }}>Amount:</span>
-                    <span className="text-2xl font-black" style={{ color: "#1e3a8a" }}>₹ {Number(formData.price).toLocaleString("en-IN")}/-</span>
+            {/* Footer Container (keeps Amount, Bank Details, Thank You, and Stamp together) */}
+            <div style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginTop: '2.5rem' }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "20px", paddingTop: "18px", borderTop: `1px solid ${LUXURY_PALETTE.goldLight}`, gap: "16px" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: "12px", padding: "8px 14px", border: `1px solid ${LUXURY_PALETTE.goldLight}`, backgroundColor: LUXURY_PALETTE.paperBg, borderRadius: "4px" }}>
+                    <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "16px", fontWeight: 700, color: LUXURY_PALETTE.navy }}>Total Quoted Amount:</span>
+                    <span style={{ fontSize: "20px", fontWeight: 900, color: LUXURY_PALETTE.goldText }}>₹ {Number(formData.price).toLocaleString("en-IN")}/-</span>
                   </div>
-                  <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-                    <div className="text-sm p-3" style={{ color: "#1e3a8a", backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", width: "300px" }}>
-                      <p className="font-bold mb-1" style={{ color: "#d97706" }}>Bank Details:</p>
-                      <p className="m-0 font-bold">Digital Dictionary</p>
-                      <p className="m-0">Axis Bank Bagdogra Branch</p>
-                      <p className="m-0">Account No: <span className="font-bold">926020029844176</span></p>
-                      <p className="m-0">IFSC Code: <span className="font-bold">UTIB0005857</span></p>
+                  <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                    <div style={{ color: LUXURY_PALETTE.navy, backgroundColor: LUXURY_PALETTE.paperBg, border: `1px solid ${LUXURY_PALETTE.goldLight}`, width: "285px", padding: "10px 12px", borderRadius: "4px", fontSize: "12px", lineHeight: 1.45 }}>
+                      <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, margin: "0 0 3px 0", color: LUXURY_PALETTE.goldText }}>Bank Details:</p>
+                      <p style={{ margin: 0, fontWeight: 700 }}>Digital Dictionary</p>
+                      <p style={{ margin: 0 }}>Axis Bank Bagdogra Branch</p>
+                      <p style={{ margin: 0 }}>Account No: <span style={{ fontWeight: 700 }}>926020029844176</span></p>
+                      <p style={{ margin: 0 }}>IFSC Code: <span style={{ fontWeight: 700 }}>UTIB0005857</span></p>
                     </div>
-                    <div style={{ padding: "8px", border: "1px solid #e2e8f0", backgroundColor: "#ffffff", borderRadius: "6px" }}>
-                      <img src="/QR.jpeg" crossOrigin="anonymous" alt="QR Code" style={{ width: "90px", height: "90px", display: "block", objectFit: "contain" }} />
+                    <div style={{ padding: "6px", border: `1px solid ${LUXURY_PALETTE.goldLight}`, backgroundColor: "#ffffff", borderRadius: "4px" }}>
+                      <img src="/QR.jpeg" crossOrigin="anonymous" alt="QR Code" style={{ width: "86px", height: "86px", display: "block", objectFit: "contain" }} />
                     </div>
                   </div>
                 </div>
-                <div className="text-center flex flex-col items-center ml-4">
-                  <img src="/stamp.png" crossOrigin="anonymous" alt="Digital Dictionary Stamp" style={{ width: "160px", height: "auto", transform: "rotate(2deg)" }} className="mb-2" />
-                  <p className="text-sm font-bold mt-1" style={{ color: "#1e3a8a", borderTop: "1px solid #1e3a8a", paddingTop: "4px" }}>Authorized Stamp and Signature</p>
+                <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
+                  <img src="/stamp.png" crossOrigin="anonymous" alt="Digital Dictionary Stamp" style={{ width: "145px", height: "auto", transform: "rotate(2deg)", marginBottom: "4px" }} />
+                  <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: "italic", fontSize: "13px", fontWeight: 600, margin: "4px 0 0 0", color: LUXURY_PALETTE.navy, borderTop: `1px solid ${LUXURY_PALETTE.navy}`, paddingTop: "4px", width: "200px" }}>
+                    Authorized Stamp &amp; Signature
+                  </p>
                 </div>
               </div>
 
+              <div style={{ textAlign: "center", marginTop: "10px" }}>
+                <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: "italic", fontSize: "20px", color: LUXURY_PALETTE.gold, margin: "0 0 4px 0" }}>
+                  Thank You For Your Business!
+                </p>
+              </div>
             </div>
           </div>
         </div>
