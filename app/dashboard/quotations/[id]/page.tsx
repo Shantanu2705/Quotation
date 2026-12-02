@@ -138,7 +138,7 @@ export default function QuotationDetailsPage() {
       const html2pdf = (await import('html2pdf.js')).default;
       
       const opt: any = {
-        margin: [18, 0, 18, 0],
+        margin: [12, 0, 12, 0],
         filename: `${quotation.serialNumber}_Quotation.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 794 },
@@ -258,7 +258,9 @@ export default function QuotationDetailsPage() {
     alignItems: "center",
     gap: "8px",
     borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`,
-    paddingBottom: "5px"
+    paddingBottom: "4px",
+    pageBreakAfter: "avoid" as const,
+    breakAfter: "avoid" as const
   };
 
   return (
@@ -477,27 +479,49 @@ export default function QuotationDetailsPage() {
 
       {/* Hidden PDF Template (also used for Printing) */}
       <img id="watermark-img" src="/watermark.png" style={{ display: 'none' }} crossOrigin="anonymous" alt="watermark hidden" />
-      <style type="text/css" media="print">
-        {`@page { margin: 0; }`}
+      <style type="text/css">
+        {`
+          @media print { @page { margin: 0; } }
+          .pdf-rich-body p {
+            margin: 0 0 4px 0;
+            line-height: 1.45;
+          }
+          .pdf-rich-body ul, .pdf-rich-body ol {
+            margin: 2px 0 6px 0;
+            padding-left: 18px;
+          }
+          .pdf-rich-body li {
+            margin: 0 0 2px 0;
+            line-height: 1.4;
+          }
+          .pdf-rich-body p, .pdf-rich-body li, .pdf-rich-body tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          .pdf-rich-body h1, .pdf-rich-body h2, .pdf-rich-body h3, .pdf-rich-body h4 {
+            page-break-after: avoid;
+            break-after: avoid;
+          }
+        `}
       </style>
       <div className="absolute top-0 left-0 -z-50 opacity-0 pointer-events-none print:static print:opacity-100 print:z-auto print:pointer-events-auto overflow-hidden h-0 print:h-auto print:overflow-visible">
         <div ref={printRef} className="print:block w-[794px] print:w-full" style={{ backgroundColor: "#ffffff", color: LUXURY_PALETTE.navy, fontFamily: "Arial, Helvetica, sans-serif", paddingBottom: "1px", boxSizing: "border-box" }}>
-          <div style={{ padding: "4mm 17mm 0 17mm" }}>
+          <div style={{ padding: "0 15mm" }}>
             {/* Centered Prestigious Header */}
-            <div style={{ textAlign: "center", marginBottom: "14px" }}>
+            <div style={{ textAlign: "center", marginBottom: "10px" }}>
               <div style={{ display: "flex", justifyContent: "center", marginTop: "-12px", marginBottom: "-10px" }}>
                 <img src="/logo.png?v=4" crossOrigin="anonymous" alt="Digital Dictionary Logo" style={{ height: "165px", width: "auto", objectFit: "contain" }} />
               </div>
-              <h1 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "26px", fontWeight: 700, letterSpacing: "2px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.15 }}>
+              <h1 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "25px", fontWeight: 700, letterSpacing: "2px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.15 }}>
                 DIGITAL DICTIONARY
               </h1>
-              <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "12.5px", color: LUXURY_PALETTE.gold, margin: "4px 0 0 0", letterSpacing: "0.4px" }}>
+              <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "12px", color: LUXURY_PALETTE.gold, margin: "3px 0 0 0", letterSpacing: "0.4px" }}>
                 Crafting Digital Growth, Inspiring Brands
               </p>
             </div>
 
             {/* 2-Column Contact Strip */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", fontSize: "11px", color: LUXURY_PALETTE.navy, paddingBottom: "12px", marginBottom: "16px", borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`, lineHeight: 1.5 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", fontSize: "11px", color: LUXURY_PALETTE.navy, paddingBottom: "10px", marginBottom: "12px", borderBottom: `1px solid ${LUXURY_PALETTE.goldLight}`, lineHeight: 1.45 }}>
               <div style={{ textAlign: "left" }}>
                 <p style={{ margin: 0, fontWeight: 600 }}>+91 6291111428 • +91 6297868104 (Office)</p>
                 <p style={{ margin: 0 }}>www.digitaldictionary.in</p>
@@ -509,14 +533,14 @@ export default function QuotationDetailsPage() {
             </div>
 
             {/* Centered QUOTATION Title */}
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <h2 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "30px", fontWeight: 700, letterSpacing: "2.4px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.1 }}>
+            <div style={{ textAlign: "center", marginBottom: "14px" }}>
+              <h2 style={{ fontFamily: 'Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif', fontSize: "28px", fontWeight: 700, letterSpacing: "2.4px", color: LUXURY_PALETTE.navy, margin: 0, lineHeight: 1.1 }}>
                 QUOTATION
               </h2>
             </div>
 
             {/* Customer & Meta Two-Column Row */}
-            <div className="mb-8 print:pt-2" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "24px" }}>
+            <div className="mb-5" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "24px" }}>
               <div style={{ flex: 1, fontSize: "12.5px", lineHeight: 1.5 }}>
                 <p style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontWeight: 700, fontSize: "13.5px", color: LUXURY_PALETTE.navy, margin: "0 0 4px 0" }}>
                   Client Name:
@@ -542,7 +566,7 @@ export default function QuotationDetailsPage() {
             </div>
 
             {/* Service Title Bar */}
-            <div className="mb-6 print:mt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', backgroundColor: LUXURY_PALETTE.navy, padding: "9px 14px", borderRadius: "2px" }}>
+            <div className="mb-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', pageBreakAfter: 'avoid', breakAfter: 'avoid', backgroundColor: LUXURY_PALETTE.navy, padding: "8px 14px", borderRadius: "2px" }}>
               <h2 style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: "15px", fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", margin: 0, color: LUXURY_PALETTE.headerGoldText, display: "flex", alignItems: "center", gap: "8px" }}>
                 <Settings2 size={18} /> {currentTemplate?.id || `${formData.serviceType.toUpperCase()} SERVICE`}
               </h2>
@@ -550,81 +574,78 @@ export default function QuotationDetailsPage() {
 
             {/* Boilerplate or Requirements */}
             <>
-              <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+              <div className="mb-4 pdf-rich-body">
+                <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                   <ListChecks size={16} /> REQUIREMENTS & SCOPE
                 </h4>
                 <div 
                   className="text-xs whitespace-pre-wrap" 
-                  style={{ color: "#1e3a8a" }} 
-                  dangerouslySetInnerHTML={{ __html: (formData.requirements || "No specific requirements provided.").replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }}
+                  style={{ color: LUXURY_PALETTE.navy }} 
+                  dangerouslySetInnerHTML={{ __html: (formData.requirements || "No specific requirements provided.").replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }}
                 />
               </div>
 
               {formData.servicePackage && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <PackageCheck size={16} /> SERVICE PACKAGE INCLUDES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.servicePackage.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.servicePackage.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               {formData.projectDeliverables && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Target size={16} /> PROJECT DELIVERABLES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.projectDeliverables.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.projectDeliverables.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               {formData.importantNote && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <AlertCircle size={16} /> IMPORTANT NOTE
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.importantNote.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.importantNote.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               {formData.scheduleTimeFrame && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Clock size={16} /> SCHEDULE TIME FRAME & PROJECT DURATION
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.scheduleTimeFrame.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.scheduleTimeFrame.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               
               {formData.projectPaymentTerms && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <Banknote size={16} /> PROJECT PAYMENT TERMS
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.projectPaymentTerms.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.projectPaymentTerms.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               {formData.sampleOrCaseStudies && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <LineChart size={16} /> SAMPLE OR CASE STUDIES
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.sampleOrCaseStudies.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.sampleOrCaseStudies.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
               {formData.termsAndConditions && (
-                <div className="mb-6 print:pt-4" style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
-                  <h4 className="text-sm font-bold uppercase mb-3" style={headingStyle}>
+                <div className="mb-4 pdf-rich-body">
+                  <h4 className="text-sm font-bold uppercase mb-2" style={headingStyle}>
                     <ShieldAlert size={16} /> TERMS & CONDITIONS
                   </h4>
-                  <div className="text-xs whitespace-pre-wrap" style={{ color: "#1e3a8a" }} dangerouslySetInnerHTML={{ __html: formData.termsAndConditions.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #17365D") }} />
+                  <div className="text-xs whitespace-pre-wrap" style={{ color: LUXURY_PALETTE.navy }} dangerouslySetInnerHTML={{ __html: formData.termsAndConditions.replace(/color:\s*(#000000|black|rgb\(0,\s*0,\s*0\))/gi, "color: #0F2952") }} />
                 </div>
               )}
             </>
             
-            {/* Spacer to push footer down (if flex was used, but here it's just flow) */}
-            <div style={{ flexGrow: 1 }}></div>
-
             {/* Footer Container (keeps Amount, Bank Details, Thank You, and Stamp together) */}
-            <div style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginTop: '2.5rem' }}>
+            <div style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginTop: '1.5rem' }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "20px", paddingTop: "18px", borderTop: `1px solid ${LUXURY_PALETTE.goldLight}`, gap: "16px" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div style={{ display: "inline-flex", alignItems: "center", gap: "12px", padding: "8px 14px", border: `1px solid ${LUXURY_PALETTE.goldLight}`, backgroundColor: LUXURY_PALETTE.paperBg, borderRadius: "4px" }}>
