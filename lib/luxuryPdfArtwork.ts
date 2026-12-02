@@ -21,160 +21,109 @@ export const LUXURY_PALETTE = {
 };
 
 /**
- * Generates the raw SVG markup for the gold peacock-feather & filigree frame (transparent background).
+ * Generates the raw SVG markup for the digital-marketing social watermark & flowing gold-wave
+ * stationery frame (transparent background for seamless single- and multi-page PDF rendering).
  */
 export function getLuxuryFrameSvgString(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" width="794" height="1123" fill="none">
-  <!-- Subtle outer frame -->
-  <rect x="16" y="16" width="762" height="1091" stroke="#D4B475" stroke-width="1.1" stroke-opacity="0.65" />
-  <rect x="22" y="22" width="750" height="1079" stroke="#DFCCA4" stroke-width="0.7" stroke-opacity="0.55" />
+  <defs>
+    <radialGradient id="warmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E7CFA8" stop-opacity="0.34" />
+      <stop offset="65%" stop-color="#F2E2C7" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#FCF8F0" stop-opacity="0" />
+    </radialGradient>
+  </defs>
 
-  <!-- ================= TOP-LEFT CORNER FILIGREE & PLUMES ================= -->
-  <g stroke="#C5A059" stroke-linecap="round" opacity="0.72">
-    <path d="M 16 18 C 85 18, 165 42, 235 88" stroke-width="1.3" />
-    <path d="M 16 28 C 75 45, 130 78, 178 128" stroke-width="1.1" />
-    <path d="M 18 16 C 32 95, 58 178, 108 248" stroke-width="1.2" />
-    <path d="M 28 16 C 52 82, 85 140, 135 188" stroke-width="0.95" />
-    <!-- Feather wisps top edge -->
-    <path d="M 48 20 C 110 8, 178 18, 245 48" stroke-width="0.95" />
-    <path d="M 92 24 C 158 14, 224 30, 290 66" stroke-width="0.85" />
-    <path d="M 145 32 C 215 24, 275 42, 338 74" stroke-width="0.8" />
-    <path d="M 210 42 C 275 30, 335 45, 392 68" stroke-width="0.75" />
-    <!-- Swirl curls -->
-    <path d="M 55 58 C 78 46, 98 64, 82 82 C 70 95, 52 86, 60 72" stroke-width="1.05" />
-    <path d="M 26 95 C 48 112, 68 142, 52 168 C 40 186, 22 176, 30 160" stroke-width="1.0" />
-    <path d="M 18 160 C 38 220, 44 285, 24 355" stroke-width="0.9" />
-    <path d="M 22 210 C 52 248, 66 292, 46 335 C 34 358, 18 345, 26 328" stroke-width="0.85" />
-    <path d="M 24 278 C 46 318, 46 368, 22 418" stroke-width="0.8" />
-    <!-- Fine barbs -->
-    <path d="M 78 34 C 118 28, 152 44, 175 68" stroke-width="0.7" />
-    <path d="M 115 48 C 152 46, 182 64, 202 88" stroke-width="0.7" />
-    <path d="M 42 78 C 72 86, 96 108, 112 135" stroke-width="0.7" />
-    <path d="M 30 125 C 58 142, 78 168, 88 198" stroke-width="0.7" />
+  <!-- Soft Warm Cream Corner Glows -->
+  <circle cx="670" cy="110" r="240" fill="url(#warmGlow)" />
+  <circle cx="95" cy="960" r="250" fill="url(#warmGlow)" />
+  <circle cx="690" cy="1000" r="220" fill="url(#warmGlow)" />
+
+  <!-- Delicate Stationery Border Hairline -->
+  <rect x="12" y="12" width="770" height="1099" stroke="#DFCCA4" stroke-width="0.9" stroke-opacity="0.55" />
+
+  <!-- ================= TOP-LEFT FLOWING GOLDEN WAVES ================= -->
+  <g stroke="#C5A059" stroke-linecap="round" opacity="0.62">
+    <path d="M -10 218 C 75 182, 128 112, 222 86 C 308 62, 355 32, 398 -10" stroke-width="1.25" />
+    <path d="M -10 194 C 66 160, 118 96, 206 70 C 286 46, 332 22, 372 -10" stroke-width="1.15" />
+    <path d="M -10 170 C 56 138, 108 82, 190 56 C 264 32, 308 14, 344 -10" stroke-width="1.05" />
+    <path d="M -10 144 C 46 116, 98 66, 174 42 C 242 20, 282 6, 314 -10" stroke-width="0.95" />
+    <path d="M -10 116 C 36 92, 86 50, 156 26 C 216 6, 254 -4, 282 -10" stroke-width="0.9" />
+    <path d="M -10 86 C 28 66, 72 34, 134 12 C 182 -4, 218 -8, 246 -10" stroke-width="0.85" />
+    <path d="M -10 54 C 20 38, 56 18, 104 2" stroke-width="0.8" />
   </g>
 
-  <!-- ================= TOP-RIGHT HERO PEACOCK FEATHER & SWIRLS ================= -->
-  <g stroke="#C5A059" stroke-linecap="round" opacity="0.78">
-    <!-- Main sweeping feather quill -->
-    <path d="M 782 14 C 718 52, 636 96, 515 162" stroke-width="1.5" />
-    <!-- Flowing top-edge swirls -->
-    <path d="M 778 22 C 705 12, 625 18, 545 48" stroke-width="1.15" />
-    <path d="M 730 18 C 645 10, 560 22, 475 58" stroke-width="0.9" />
-    <path d="M 650 22 C 575 18, 500 32, 428 65" stroke-width="0.8" />
-    <!-- Right-edge cascading plumes -->
-    <path d="M 776 36 C 756 112, 742 192, 764 275" stroke-width="1.15" />
-    <path d="M 770 85 C 736 148, 720 222, 746 305" stroke-width="0.95" />
-    <path d="M 774 165 C 742 232, 738 308, 768 385" stroke-width="0.9" />
-    <path d="M 768 255 C 738 318, 738 382, 768 442" stroke-width="0.85" />
-    <path d="M 756 320 C 726 356, 728 398, 754 408 C 770 414, 774 390, 758 384" stroke-width="0.9" />
-
-    <!-- Peacock Eye (Ocellus) Top-Right around (575, 128) -->
-    <g transform="translate(572, 126) rotate(-28)">
-      <!-- Outer feather halo -->
-      <path d="M -52 0 C -38 -34, 18 -38, 48 -14 C 60 -4, 60 4, 48 14 C 18 38, -38 34, -52 0 Z" stroke-width="1.15" fill="#FCF8F0" fill-opacity="0.35" />
-      <!-- Middle ring -->
-      <path d="M -38 0 C -26 -24, 14 -26, 35 -9 C 43 -2, 43 2, 35 9 C 14 26, -26 24, -38 0 Z" stroke-width="1.1" />
-      <!-- Heart-notched inner eye -->
-      <path d="M -22 0 C -14 -14, 10 -15, 22 -5 C 26 -1, 18 0, 14 0 C 18 0, 26 1, 22 5 C 10 15, -14 14, -22 0 Z" stroke-width="1.25" fill="#C5A059" fill-opacity="0.16" />
-      <ellipse cx="-2" cy="0" rx="8" ry="5" stroke-width="0.9" />
-    </g>
-
-    <!-- Delicate barbules fanning from Top-Right feather quill -->
-    <path d="M 748 34 C 702 18, 650 22, 604 44" stroke-width="0.75" />
-    <path d="M 730 44 C 682 32, 632 38, 586 62" stroke-width="0.75" />
-    <path d="M 712 54 C 664 46, 616 54, 572 78" stroke-width="0.75" />
-    <path d="M 692 66 C 646 60, 600 70, 560 92" stroke-width="0.75" />
-    <path d="M 672 78 C 630 74, 588 86, 550 106" stroke-width="0.75" />
-    <path d="M 744 38 C 728 84, 696 128, 652 164" stroke-width="0.75" />
-    <path d="M 724 48 C 708 96, 676 142, 630 176" stroke-width="0.75" />
-    <path d="M 702 60 C 686 108, 654 152, 608 184" stroke-width="0.75" />
-    <path d="M 680 72 C 664 118, 632 160, 586 188" stroke-width="0.75" />
-    <path d="M 658 84 C 642 128, 610 166, 564 192" stroke-width="0.75" />
-    <path d="M 636 96 C 618 136, 588 172, 542 195" stroke-width="0.7" />
-    <!-- Extra trailing wisps below eye -->
-    <path d="M 530 154 C 500 174, 466 182, 434 176" stroke-width="0.8" />
-    <path d="M 552 162 C 522 192, 488 206, 452 202" stroke-width="0.75" />
-    <path d="M 578 164 C 556 202, 524 222, 488 222" stroke-width="0.75" />
-    <path d="M 686 145 C 712 175, 722 215, 704 248 C 692 268, 670 258, 678 240" stroke-width="0.9" />
+  <!-- ================= BOTTOM-LEFT FLOWING GOLDEN WAVES ================= -->
+  <g stroke="#C5A059" stroke-linecap="round" opacity="0.58">
+    <path d="M -10 936 C 46 984, 96 1054, 148 1132" stroke-width="1.2" />
+    <path d="M -10 960 C 40 1004, 84 1066, 128 1132" stroke-width="1.1" />
+    <path d="M -10 986 C 34 1024, 72 1078, 108 1132" stroke-width="1.0" />
+    <path d="M -10 1014 C 28 1046, 58 1090, 88 1132" stroke-width="0.95" />
+    <path d="M -10 1044 C 20 1068, 44 1102, 66 1132" stroke-width="0.85" />
+    <path d="M -10 1076 C 12 1094, 30 1114, 44 1132" stroke-width="0.8" />
   </g>
 
-  <!-- ================= MID-SIDE DELICATE FRAMING ================= -->
-  <g stroke="#C5A059" stroke-linecap="round" opacity="0.52">
-    <!-- Left mid margin -->
-    <path d="M 18 425 C 34 475, 34 535, 18 590" stroke-width="0.85" />
-    <path d="M 22 495 C 44 520, 44 555, 22 580" stroke-width="0.75" />
-    <path d="M 18 615 C 36 665, 32 720, 18 770" stroke-width="0.85" />
-    <!-- Right mid margin -->
-    <path d="M 776 450 C 758 505, 758 565, 776 620" stroke-width="0.85" />
-    <path d="M 772 520 C 748 545, 748 582, 772 608" stroke-width="0.75" />
-    <path d="M 776 645 C 756 700, 756 755, 776 810" stroke-width="0.85" />
+  <!-- ================= BOTTOM-RIGHT FLOWING GOLDEN WAVES ================= -->
+  <g stroke="#C5A059" stroke-linecap="round" opacity="0.62">
+    <path d="M 392 1132 C 446 1072, 534 1034, 624 1028 C 708 1022, 756 978, 804 926" stroke-width="1.25" />
+    <path d="M 424 1132 C 474 1080, 554 1046, 638 1040 C 716 1034, 762 994, 804 948" stroke-width="1.15" />
+    <path d="M 458 1132 C 504 1088, 576 1058, 654 1052 C 724 1046, 768 1012, 804 972" stroke-width="1.05" />
+    <path d="M 494 1132 C 536 1096, 600 1070, 670 1064 C 734 1058, 774 1030, 804 996" stroke-width="0.95" />
+    <path d="M 532 1132 C 570 1104, 626 1082, 688 1078 C 744 1074, 780 1048, 804 1022" stroke-width="0.9" />
+    <path d="M 574 1132 C 608 1112, 654 1096, 708 1092 C 756 1088, 786 1068, 804 1048" stroke-width="0.85" />
+    <path d="M 622 1132 C 652 1118, 692 1108, 738 1106 C 770 1104, 790 1090, 804 1076" stroke-width="0.8" />
   </g>
 
-  <!-- ================= BOTTOM-LEFT HERO PEACOCK FEATHER & SWIRLS ================= -->
-  <g stroke="#C5A059" stroke-linecap="round" opacity="0.78">
-    <!-- Main sweeping feather quill -->
-    <path d="M 12 1110 C 66 1044, 134 972, 232 872" stroke-width="1.5" />
-    <!-- Left-edge upward plumes -->
-    <path d="M 18 1098 C 12 1018, 22 932, 54 845" stroke-width="1.15" />
-    <path d="M 24 1052 C 16 972, 28 892, 64 812" stroke-width="0.9" />
-    <path d="M 22 980 C 18 908, 34 842, 68 778" stroke-width="0.8" />
-    <!-- Bottom-edge swirling plumes -->
-    <path d="M 28 1106 C 102 1088, 178 1084, 265 1106" stroke-width="1.15" />
-    <path d="M 76 1100 C 152 1068, 228 1064, 315 1098" stroke-width="0.95" />
-    <path d="M 148 1104 C 224 1076, 304 1078, 385 1108" stroke-width="0.9" />
-    <path d="M 242 1106 C 308 1084, 378 1086, 445 1108" stroke-width="0.85" />
-    <path d="M 295 1096 C 335 1068, 378 1070, 392 1094 C 400 1108, 376 1112, 368 1098" stroke-width="0.9" />
-
-    <!-- Peacock Eye (Ocellus) Bottom-Left around (178, 930) -->
-    <g transform="translate(182, 926) rotate(-48)">
-      <!-- Outer feather halo -->
-      <path d="M -54 0 C -40 -36, 20 -40, 50 -15 C 62 -4, 62 4, 50 15 C 20 40, -40 36, -54 0 Z" stroke-width="1.15" fill="#FCF8F0" fill-opacity="0.35" />
-      <!-- Middle ring -->
-      <path d="M -40 0 C -28 -25, 15 -27, 36 -10 C 44 -2, 44 2, 36 10 C 15 27, -28 25, -40 0 Z" stroke-width="1.1" />
-      <!-- Heart-notched inner eye -->
-      <path d="M -23 0 C -15 -15, 11 -16, 23 -5 C 27 -1, 19 0, 14 0 C 19 0, 27 1, 23 5 C 11 16, -15 15, -23 0 Z" stroke-width="1.25" fill="#C5A059" fill-opacity="0.16" />
-      <ellipse cx="-2" cy="0" rx="8" ry="5" stroke-width="0.9" />
-    </g>
-
-    <!-- Delicate barbules fanning from Bottom-Left feather quill -->
-    <path d="M 32 1082 C 18 1032, 26 978, 52 928" stroke-width="0.75" />
-    <path d="M 46 1066 C 34 1018, 44 966, 70 918" stroke-width="0.75" />
-    <path d="M 60 1050 C 50 1002, 62 954, 88 908" stroke-width="0.75" />
-    <path d="M 74 1034 C 66 988, 78 942, 106 898" stroke-width="0.75" />
-    <path d="M 90 1018 C 82 974, 96 930, 124 888" stroke-width="0.75" />
-    <path d="M 36 1084 C 82 1068, 130 1038, 168 994" stroke-width="0.75" />
-    <path d="M 50 1068 C 98 1052, 144 1022, 182 978" stroke-width="0.75" />
-    <path d="M 64 1052 C 112 1036, 158 1006, 196 962" stroke-width="0.75" />
-    <path d="M 78 1036 C 126 1020, 172 990, 208 946" stroke-width="0.75" />
-    <path d="M 94 1020 C 140 1004, 184 974, 218 930" stroke-width="0.75" />
-    <path d="M 110 1004 C 154 988, 196 958, 226 914" stroke-width="0.7" />
-    <!-- Trailing wisps above eye -->
-    <path d="M 206 898 C 232 866, 250 832, 248 798" stroke-width="0.8" />
-    <path d="M 218 914 C 252 886, 274 854, 276 818" stroke-width="0.75" />
-    <path d="M 224 934 C 266 914, 294 886, 302 850" stroke-width="0.75" />
-    <path d="M 152 1028 C 186 1052, 224 1058, 254 1038 C 272 1026, 260 1006, 242 1016" stroke-width="0.9" />
+  <!-- ================= DIGITAL MARKETING SOCIAL WATERMARK ICONS ================= -->
+  <!-- Top-Right Facebook Badge -->
+  <g transform="translate(696, 84)" opacity="0.16">
+    <circle cx="0" cy="0" r="46" fill="#475569" />
+    <path d="M 15 -26 L 6 -26 C -6 -26 -11 -18 -11 -8 L -11 2 L -20 2 L -20 14 L -11 14 L -11 46 L 3 46 L 3 14 L 14 14 L 16 2 L 3 2 L 3 -7 C 3 -11 5 -14 10 -14 L 15 -14 Z" fill="#FCF8F0" />
   </g>
 
-  <!-- ================= BOTTOM-RIGHT CORNER FILIGREE & SWIRLS ================= -->
-  <g stroke="#C5A059" stroke-linecap="round" opacity="0.72">
-    <path d="M 778 1106 C 708 1106, 628 1084, 558 1038" stroke-width="1.3" />
-    <path d="M 778 1094 C 718 1078, 662 1046, 614 996" stroke-width="1.1" />
-    <path d="M 776 1106 C 762 1026, 736 942, 686 872" stroke-width="1.2" />
-    <path d="M 766 1106 C 742 1038, 708 980, 658 932" stroke-width="0.95" />
-    <!-- Feather wisps bottom edge -->
-    <path d="M 745 1104 C 682 1114, 614 1104, 546 1074" stroke-width="0.95" />
-    <path d="M 702 1098 C 636 1108, 570 1092, 504 1058" stroke-width="0.85" />
-    <path d="M 648 1090 C 578 1098, 518 1080, 456 1050" stroke-width="0.8" />
-    <!-- Swirl curls -->
-    <path d="M 738 1064 C 714 1076, 694 1058, 710 1040 C 722 1027, 740 1036, 732 1050" stroke-width="1.05" />
-    <path d="M 768 1026 C 746 1008, 726 978, 742 952 C 754 934, 772 944, 764 960" stroke-width="1.0" />
-    <path d="M 776 960 C 756 900, 750 835, 770 765" stroke-width="0.9" />
-    <path d="M 772 912 C 742 874, 728 830, 748 788 C 760 764, 776 776, 768 794" stroke-width="0.85" />
-    <!-- Fine barbs -->
-    <path d="M 716 1088 C 676 1094, 642 1078, 618 1054" stroke-width="0.7" />
-    <path d="M 678 1074 C 642 1076, 612 1058, 592 1034" stroke-width="0.7" />
-    <path d="M 752 1044 C 722 1036, 698 1014, 682 986" stroke-width="0.7" />
-    <path d="M 764 996 C 736 978, 716 952, 706 922" stroke-width="0.7" />
+  <!-- Upper-Left Instagram Outline -->
+  <g transform="translate(46, 246) rotate(-7)" stroke="#B68D40" opacity="0.21">
+    <rect x="0" y="0" width="76" height="76" rx="20" stroke-width="6" />
+    <circle cx="38" cy="38" r="18" stroke-width="6" />
+    <circle cx="58" cy="18" r="4" fill="#B68D40" stroke="none" />
+  </g>
+
+  <!-- Upper-Right WhatsApp Outline -->
+  <g transform="translate(662, 246) rotate(8)" opacity="0.21">
+    <path d="M 38 2 C 18.1 2 2 18.1 2 38 C 2 44.8 3.9 51.2 7.2 56.6 L 2 74 L 20 68.9 C 25.2 71.9 31.4 73.6 38 73.6 C 57.9 73.6 74 57.5 74 37.6 C 74 17.7 57.9 2 38 2 Z" stroke="#B68D40" stroke-width="6" stroke-linejoin="round" />
+    <path d="M 27 23 C 25.8 23 24.1 23.4 22.8 24.8 C 21.3 26.4 18.5 29 18.5 34.4 C 18.5 39.8 22.4 45 23 45.8 C 23.6 46.6 30.8 57.8 42.1 62.2 C 51.4 65.8 53.3 65.1 55.3 64.9 C 57.3 64.7 61.8 62.2 62.7 59.6 C 63.6 57 63.6 54.8 63.3 54.3 C 63 53.8 62.2 53.5 60.9 52.9 C 59.6 52.3 53.3 49.2 52.1 48.7 C 50.9 48.3 50.1 48.1 49.2 49.4 C 48.3 50.7 45.8 53.6 45 54.5 C 44.2 55.4 43.4 55.5 42.1 54.9 C 40.8 54.3 36.6 52.9 31.7 48.5 C 27.9 45.1 25.3 40.9 24.5 39.6 C 23.7 38.3 24.4 37.6 25.1 36.9 C 25.7 36.3 26.4 35.4 27.1 34.6 C 27.8 33.8 28 33.2 28.4 32.3 C 28.8 31.4 28.6 30.6 28.3 30 C 28 29.4 25.5 23 27 23 Z" fill="#B68D40" />
+  </g>
+
+  <!-- Mid-Right Edge 'f' Icon -->
+  <g transform="translate(744, 420)" opacity="0.14">
+    <path d="M 18 -36 L 6 -36 C -9 -36 -16 -26 -16 -12 L -16 0 L -28 0 L -28 16 L -16 16 L -16 56 L 2 56 L 2 16 L 16 16 L 19 0 L 2 0 L 2 -11 C 2 -17 5 -20 11 -20 L 18 -20 Z" fill="#475569" />
+  </g>
+
+  <!-- Lower-Left WhatsApp Outline -->
+  <g transform="translate(42, 796) rotate(-10)" opacity="0.19">
+    <path d="M 38 2 C 18.1 2 2 18.1 2 38 C 2 44.8 3.9 51.2 7.2 56.6 L 2 74 L 20 68.9 C 25.2 71.9 31.4 73.6 38 73.6 C 57.9 73.6 74 57.5 74 37.6 C 74 17.7 57.9 2 38 2 Z" stroke="#B68D40" stroke-width="6" stroke-linejoin="round" />
+    <path d="M 27 23 C 25.8 23 24.1 23.4 22.8 24.8 C 21.3 26.4 18.5 29 18.5 34.4 C 18.5 39.8 22.4 45 23 45.8 C 23.6 46.6 30.8 57.8 42.1 62.2 C 51.4 65.8 53.3 65.1 55.3 64.9 C 57.3 64.7 61.8 62.2 62.7 59.6 C 63.6 57 63.6 54.8 63.3 54.3 C 63 53.8 62.2 53.5 60.9 52.9 C 59.6 52.3 53.3 49.2 52.1 48.7 C 50.9 48.3 50.1 48.1 49.2 49.4 C 48.3 50.7 45.8 53.6 45 54.5 C 44.2 55.4 43.4 55.5 42.1 54.9 C 40.8 54.3 36.6 52.9 31.7 48.5 C 27.9 45.1 25.3 40.9 24.5 39.6 C 23.7 38.3 24.4 37.6 25.1 36.9 C 25.7 36.3 26.4 35.4 27.1 34.6 C 27.8 33.8 28 33.2 28.4 32.3 C 28.8 31.4 28.6 30.6 28.3 30 C 28 29.4 25.5 23 27 23 Z" fill="#B68D40" />
+  </g>
+
+  <!-- Lower-Right X Logo Outline -->
+  <g transform="translate(672, 836) rotate(-7)" stroke="#B68D40" stroke-width="3.2" stroke-linejoin="round" opacity="0.20">
+    <path d="M 4 4 L 22 4 L 58 58 L 40 58 Z" />
+    <path d="M 56 4 L 35 28 M 25 39 L 4 58" />
+  </g>
+
+  <!-- Bottom-Left 'f' Icon -->
+  <g transform="translate(132, 982)" opacity="0.15">
+    <path d="M 16 -32 L 5 -32 C -8 -32 -14 -23 -14 -10 L -14 0 L -25 0 L -25 14 L -14 14 L -14 50 L 2 50 L 2 14 L 14 14 L 17 0 L 2 0 L 2 -10 C 2 -15 4 -18 10 -18 L 16 -18 Z" fill="#475569" />
+  </g>
+
+  <!-- Bottom-Center-Left Rounded 't' Icon -->
+  <g transform="translate(292, 1020) rotate(-7)" opacity="0.18">
+    <path d="M 14 0 C 19 0 23 4 23 9 L 23 16 L 34 16 C 39 16 42 19 42 24 C 42 29 39 32 34 32 L 23 32 L 23 45 C 23 49 26 52 31 52 L 36 52 C 41 52 44 55 44 60 C 44 65 40 68 34 68 L 26 68 C 12 68 5 60 5 46 L 5 9 C 5 4 9 0 14 0 Z" fill="#B68D40" />
+  </g>
+
+  <!-- Bottom-Right Rounded 't' Icon -->
+  <g transform="translate(642, 986) rotate(-7)" opacity="0.18">
+    <path d="M 14 0 C 19 0 23 4 23 9 L 23 16 L 34 16 C 39 16 42 19 42 24 C 42 29 39 32 34 32 L 23 32 L 23 45 C 23 49 26 52 31 52 L 36 52 C 41 52 44 55 44 60 C 44 65 40 68 34 68 L 26 68 C 12 68 5 60 5 46 L 5 9 C 5 4 9 0 14 0 Z" fill="#B68D40" />
   </g>
 </svg>`;
 }
