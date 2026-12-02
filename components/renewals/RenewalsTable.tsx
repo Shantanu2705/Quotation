@@ -25,6 +25,7 @@ import { RenewalPdfTemplate } from "./RenewalPdfTemplate";
 import { RenewalPreviewModal } from "./RenewalPreviewModal";
 import { CreateRenewalDialog } from "./CreateRenewalDialog";
 import { generateRenewalPdf } from "@/lib/renewalPdf";
+import { getCachedLuxuryFramePng } from "@/lib/luxuryPdfArtwork";
 import {
   Download,
   Eye,
@@ -57,6 +58,10 @@ export function RenewalsTable({ renewals, loading }: RenewalsTableProps) {
   const [activeDownloadRenewal, setActiveDownloadRenewal] =
     useState<RenewalNotice | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    getCachedLuxuryFramePng();
+  }, []);
 
   const handleDownload = async (renewal: RenewalNotice) => {
     try {

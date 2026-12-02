@@ -1,6 +1,30 @@
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { RenewalNotice } from "@/hooks/useRenewals";
+import { getCachedLuxuryFramePng } from "@/lib/luxuryPdfArtwork";
+
+async function waitForImages(container: HTMLElement): Promise<void> {
+  const images = Array.from(container.querySelectorAll("img"));
+  await Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete && img.naturalWidth > 0) {
+            resolve();
+            return;
+          }
+          const done = () => {
+            img.removeEventListener("load", done);
+            img.removeEventListener("error", done);
+            resolve();
+          };
+          img.addEventListener("load", done);
+          img.addEventListener("error", done);
+          setTimeout(done, 2500);
+        })
+    )
+  );
+}
 
 export async function generateRenewalPdf(
   element: HTMLElement,
@@ -29,6 +53,10 @@ export async function generateRenewalPdf(
   }
 
   try {
+    await getCachedLuxuryFramePng();
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    await waitForImages(element);
+
     const canvas = await html2canvas(element, {
       scale: 2,
       useCORS: true,
